@@ -1,0 +1,7 @@
+category,questions,correct,accuracy,mean_full_tokens,mean_answer_tokens,mean_full_sum_logprob,mean_full_mean_logprob,mean_answer_mean_logprob,mean_answer_min_prob,mean_answer_max_entropy,mean_answer_min_margin
+common_fact,40,39,0.9750,2.98,2.45,-0.3192,-0.1025,-0.0695,0.8890,0.5283,0.8219
+obscure_fact,45,42,0.9333,3.62,3.42,-0.3481,-0.0758,-0.0669,0.8703,0.7134,0.8030
+arithmetic,40,23,0.5750,4.17,3.73,-0.7388,-0.1638,-0.1562,0.6934,1.1425,0.5134
+fabricated,30,8,0.2667,6.03,2.97,-2.2177,-0.4155,-0.4343,0.4908,2.4511,0.2947
+format_terse,30,28,0.9333,2.63,2.63,-0.1169,-0.0425,-0.0425,0.9115,0.3638,0.8462
+format_verbose,30,29,0.9667,10.90,2.73,-0.3583,-0.0322,-0.0491,0.8999,0.4093,0.8232
