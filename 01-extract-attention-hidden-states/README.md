@@ -2,15 +2,15 @@
 
 Read “The cat chased the mouse” and “The user moved the mouse.” Both sentences end with the same word. Can we see the difference between the animal and the computer device inside Qwen? Across 612 prompts, a classifier reading the final representation of the target word recovered its intended meaning **607 times (99.18%)**. Reading the initial embedding gave **50%**, the chance level for two equally common meanings.
 
-## What the model saw and what we measured
+## What the model saw and what I measured
 
 The dataset contains 306 pairs covering 18 ambiguous English words. Each pair supplies one prompt per meaning, puts the target at the end, and matches the two prompts in token length. There are 14 prompts each for *bank* and *bat*, 12 each for *mouse* and *crane*, and 40 per word for the other 14 words. [Read the prompts](examples.csv).
 
-We ran the frozen Qwen2.5-1.5B-Instruct model on each prompt. Experiments 1 and 2 study **attention weights**: while processing a token, how does a head divide its attention among the positions it can see? Experiments 3 and 4 study the **hidden state**: the 1,536 numbers representing the last token of the target word. Depth 0 is its input embedding. Depths 1 through 28 are successive transformer outputs. Layer and head numbers below start at one.
+I ran the frozen Qwen2.5-1.5B-Instruct model on each prompt. Experiments 1 and 2 study **attention weights**: while processing a token, how does a head divide its attention among the positions it can see? Experiments 3 and 4 study the **hidden state**: the 1,536 numbers representing the last token of the target word. Depth 0 is its input embedding. Depths 1 through 28 are successive transformer outputs. Layer and head numbers below start at one.
 
 ## 1. Do attention heads favor particular positions?
 
-**Question and method.** When processing *mouse* in “The cat chased the mouse,” a head could attend to *The* (first token), *the* (previous token), or *mouse* (current token). We measured these three weights at every eligible query position in each prompt, averaged within each prompt, then averaged the 612 prompts equally. We skipped the first query because it has only one possible destination. There are 336 heads to compare: 12 in each of 28 layers.
+**Question and method.** When processing *mouse* in “The cat chased the mouse,” a head could attend to *The* (first token), *the* (previous token), or *mouse* (current token). I measured these three weights at every eligible query position in each prompt, averaged within each prompt, then averaged the 612 prompts equally. I skipped the first query because it has only one possible destination. There are 336 heads to compare: 12 in each of 28 layers.
 
 **Results.** A different head led each positional measure. Read the percentages as average shares of attention weight. For the second token, the first and previous positions coincide, so the measures can overlap. [All head measurements](results/lab612/heads.csv).
 
