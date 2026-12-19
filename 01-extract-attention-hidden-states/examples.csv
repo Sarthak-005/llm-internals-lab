@@ -1,0 +1,307 @@
+word,sense_a,sense_b,prompt_a,prompt_b
+bank,water,finance,The fisherman approached the bank,The wealthy customer approached the bank
+bank,water,finance,The boat reached the bank,The money reached the bank
+bank,water,finance,The river flooded the bank,The police surrounded the bank
+bank,water,finance,She swam toward the bank,She quickly drove toward the bank
+bat,animal,sports,The cave held a bat,The player held a bat
+bat,animal,sports,We saw a flying bat,We saw a wooden bat
+bat,animal,sports,They rescued the injured bat,They replaced the broken bat
+bat,animal,sports,He heard the wings of a bat,He felt the grip of a bat
+mouse,animal,device,The cat chased the mouse,The user moved the mouse
+mouse,animal,device,She fed the mouse,She clicked the mouse
+mouse,animal,device,He found a hungry mouse,He found a wireless mouse
+mouse,animal,device,They trapped the mouse,They connected the mouse
+crane,bird,machine,She spotted a nesting crane,She spotted a construction crane
+crane,bird,machine,They watched the flying crane,They watched the lifting crane
+crane,bird,machine,We saw a feathered crane,We saw a large hydraulic crane
+crane,bird,machine,The lake attracted a crane,The site needed a crane
+bank,water,finance,The ducks rested on the bank,The checks arrived at the bank
+bank,water,finance,We pulled the canoe onto the bank,We deposited the cash at the bank
+bank,water,finance,The current pushed us toward the bank,The loan officer works at the bank
+bat,animal,sports,The owl hunted a bat,The coach carried a bat
+bat,animal,sports,The tunnel sheltered a bat,The young batter swung a bat
+bat,animal,sports,The local vet examined the bat,The umpire inspected the bat
+mouse,animal,device,The snake caught the mouse,The driver detected the mouse
+mouse,animal,device,The cheese attracted a mouse,The laptop included a mouse
+crane,bird,machine,The pond was home to a crane,The steel was lifted by a crane
+crane,bird,machine,The photographer captured a crane,The operator controlled a crane
+bark,tree covering,dog sound,The trunk has rough bark,The dog lost its bark
+bark,tree covering,dog sound,Beetles hide beneath the bark,We recognized the terrier's bark
+bark,tree covering,dog sound,The oak shed its bark,The stranger triggered a bark
+bark,tree covering,dog sound,We peeled off the bark,The microphone recorded a bark
+bark,tree covering,dog sound,He carved initials into the bark,The puppy has a sharp bark
+bark,tree covering,dog sound,Cinnamon comes from dried bark,The mailman heard a bark
+bark,tree covering,dog sound,The birch has white bark,A growl became a bark
+bark,tree covering,dog sound,The axe nicked the bark,She woke to a loud bark
+bark,tree covering,dog sound,Sap oozed through the bark,The kennel echoed with a sudden bark
+bark,tree covering,dog sound,The woodpecker tapped the bark,The hound gave a deep bark
+bark,tree covering,dog sound,A beetle bored through the bark,Silence followed the last bark
+bark,tree covering,dog sound,The pine had scaly bark,The dog answered with a bark
+bark,tree covering,dog sound,The forester examined the bark,The trainer discouraged the constant bark
+bark,tree covering,dog sound,A squirrel clung to the bark,The collie has a piercing bark
+bark,tree covering,dog sound,The tree surgeon removed damaged bark,The old dog regained its bark
+bark,tree covering,dog sound,The deer stripped the bark,Thunder prompted a sudden bark
+bark,tree covering,dog sound,Moss covered the rough brown bark,The frightened pup let out a bark
+bark,tree covering,dog sound,Lightning split the thick outer bark,The guard dog had a fierce bark
+bark,tree covering,dog sound,Fire blackened the pine tree bark,The doorbell set off a bark
+bark,tree covering,dog sound,The fallen branch retained its rough bark,The neighbor complained about the loud bark
+seal,marine mammal,closure,The aquarium rescued a seal,The jar needs a seal
+seal,marine mammal,closure,The diver followed the seal,The clerk broke the seal
+seal,marine mammal,closure,The pup became an adult seal,We saw cracks in the seal
+seal,marine mammal,closure,The trainer fed the seal,The inspector checked the seal
+seal,marine mammal,closure,A shark chased the seal,A leak damaged the seal
+seal,marine mammal,closure,We saw flippers on the seal,We tested the strength of the seal
+seal,marine mammal,closure,The ice supported a sleeping seal,The envelope bore a wax seal
+seal,marine mammal,closure,Fish attracted the seal,Heat softened the seal
+seal,marine mammal,closure,A net trapped the seal,A knife cut the seal
+seal,marine mammal,closure,The vet examined the seal,The plumber replaced the seal
+seal,marine mammal,closure,The animal hospital released the seal,The bottle had a plastic seal
+seal,marine mammal,closure,The tide carried away the seal,The shipping company verified the seal
+seal,marine mammal,closure,The photographer captured a swimming seal,The pressure blew out the seal
+seal,marine mammal,closure,The orca hunted a seal,The manufacturer fitted a rubber seal
+seal,marine mammal,closure,We watched the whiskers of the seal,The lid formed an airtight seal
+seal,marine mammal,closure,The zoo adopted a seal,The container lacked a seal
+seal,marine mammal,closure,The biologist tracked a tagged seal,The package had a broken seal
+seal,marine mammal,closure,The beach sheltered a young seal,The valve required a new rubber seal
+seal,marine mammal,closure,The swimmer spotted a curious seal,The technician carefully tightened the leaking seal
+seal,marine mammal,closure,The coast guard freed the injured seal,The letter carried a dark red seal
+spring,season,coil,Tulips bloom in spring,The mattress has a broken spring
+spring,season,coil,Winter gives way to spring,The mechanic replaced the spring
+spring,season,coil,The birds return in spring,We stretched the metal spring
+spring,season,coil,We plant peas in spring,The toy uses a spring
+spring,season,coil,The trees flower each spring,Rust damaged the spring
+spring,season,coil,The snow melts in spring,We ordered a spare spring
+spring,season,coil,Lambs are born in spring,The broken latch needed a stronger spring
+spring,season,coil,The garden wakes up in spring,The clock needs a new spring
+spring,season,coil,The last frost came in late spring,The machine bends wire into a spring
+spring,season,coil,March marks the start of spring,The lever compresses a spring
+spring,season,coil,The fields turn green in spring,The pen contains a tiny spring
+spring,season,coil,We booked a trip for spring,Tension builds in the spring
+spring,season,coil,The orchard blossoms in early spring,The load changed the length of the spring
+spring,season,coil,The swallows arrived this spring,The door closes with a spring
+spring,season,coil,The rainy season ends in spring,The engineer wound the steel spring
+spring,season,coil,The college semester starts next spring,The scale relies on a spring
+spring,season,coil,Heavy rain is common in spring,The sofa cushion hides a spring
+spring,season,coil,The music festival happens every spring,The watchmaker adjusted the spring
+spring,season,coil,We expect a warm and sunny spring,We measured the force of the spring
+spring,season,coil,The baseball team trains hard each spring,The shock absorber includes a spring
+fan,admirer,cooling device,The singer greeted a fan,The motor powers a fan
+fan,admirer,cooling device,The team thanked every fan,The room needs a fan
+fan,admirer,cooling device,The actor hugged a young fan,The ceiling held a spinning fan
+fan,admirer,cooling device,The concert thrilled a loyal fan,The laptop uses a small fan
+fan,admirer,cooling device,She became a football fan,The engine drives a fan
+fan,admirer,cooling device,The band invited a lucky fan,She switched on the desk fan
+fan,admirer,cooling device,The player signed a shirt for a fan,The technician cleaned the blades of the fan
+fan,admirer,cooling device,The club rewarded a longtime fan,The heat required a powerful fan
+fan,admirer,cooling device,The novelist met a devoted fan,The computer has a noisy fan
+fan,admirer,cooling device,The crowd included a visiting fan,The bathroom needs an exhaust fan
+fan,admirer,cooling device,The goalkeeper waved to a fan,The kitchen has a ventilation fan
+fan,admirer,cooling device,The star posed with a fan,The office bought a portable fan
+fan,admirer,cooling device,The album pleased every fan,The switch controls the fan
+fan,admirer,cooling device,The referee upset a home fan,The window held a humming fan
+fan,admirer,cooling device,The singer recognized a devoted fan,The batteries powered a handheld fan
+fan,admirer,cooling device,The coach recognized a regular fan,The workshop needed an industrial fan
+fan,admirer,cooling device,The victory delighted a lifelong local fan,He cooled the room with a fan
+fan,admirer,cooling device,The musician answered a letter from a fan,The electrician installed a new ceiling fan
+fan,admirer,cooling device,The tickets went to a diehard fan,The repair shop replaced the broken cooling fan
+fan,admirer,cooling device,He asked for an autograph as a fan,The smoke blew away from the large metal fan
+jam,fruit spread,traffic,Toast tastes good with jam,Cars formed a traffic jam
+jam,fruit spread,traffic,We opened a jar of jam,We got stuck in a jam
+jam,fruit spread,traffic,Grandma cooked raspberry jam,The highway had a jam
+jam,fruit spread,traffic,The bakery sells homemade jam,Roadworks caused a jam
+jam,fruit spread,traffic,He spooned out the jam,More vehicles worsened the jam
+jam,fruit spread,traffic,The fruit became sweet jam,The accident created a jam
+jam,fruit spread,traffic,The pancakes came with peach jam,The freeway had a massive jam
+jam,fruit spread,traffic,Sugar thickens the jam,He drove around the jam
+jam,fruit spread,traffic,The recipe calls for apricot jam,The bus was delayed by a jam
+jam,fruit spread,traffic,The cupboard held plum jam,The intersection became a jam
+jam,fruit spread,traffic,She filled the pastry with jam,The road closure caused another jam
+jam,fruit spread,traffic,We canned the blueberry jam,We bypassed the downtown jam
+jam,fruit spread,traffic,The spoon was sticky with jam,The tunnel entrance had a jam
+jam,fruit spread,traffic,The cook stirred the boiling jam,The traffic report mentioned a jam
+jam,fruit spread,traffic,She spread sweet homemade strawberry jam,The police cleared the traffic jam
+jam,fruit spread,traffic,The fresh berries made excellent homemade jam,The detour avoids the morning jam
+jam,fruit spread,traffic,The sandwich contained sweet purple grape jam,She missed work because of a jam
+jam,fruit spread,traffic,The dry toast needed more fruit jam,The bridge had a rush hour jam
+jam,fruit spread,traffic,The jar label said sweet cherry jam,The ambulance was trapped in a jam
+jam,fruit spread,traffic,The muffins had a center of jam,The traffic lights caused a long road jam
+palm,hand,tree,She held a coin in her palm,She gathered fruit under the date palm
+palm,hand,tree,He read the lines on my palm,The storm uprooted a palm
+palm,hand,tree,The glove covered her palm,The wind bent the palm
+palm,hand,tree,The ball struck his palm,He climbed the tropical palm
+palm,hand,tree,I felt sweat on my palm,She rested under a coconut palm
+palm,hand,tree,The nurse bandaged his palm,He watered the young palm
+palm,hand,tree,The handle bruised my palm,The beach had a tall palm
+palm,hand,tree,He placed the seed in his palm,She collected fallen leaves beneath the palm
+palm,hand,tree,The fortune teller studied my palm,The farmer harvested dates from a palm
+palm,hand,tree,A blister formed on his palm,The gardener planted a palm
+palm,hand,tree,The rope burned her palm,The hurricane snapped the palm
+palm,hand,tree,The child opened his palm,A vine climbed the palm
+palm,hand,tree,She caught the snowflake in her palm,I saw coconuts on the palm
+palm,hand,tree,He pressed the button with his palm,The sunlight reached the potted palm
+palm,hand,tree,A scar crossed her palm,The roots supported the palm
+palm,hand,tree,The pencil rested in my palm,The landscaper trimmed the palm
+palm,hand,tree,The splinter pierced his palm,A bird nested in the palm
+palm,hand,tree,The little kitten licked my palm,The hotel courtyard featured a palm
+palm,hand,tree,The reader traced a crease in my palm,The tiny island had a single tall coconut palm
+palm,hand,tree,She closed her fingers around the key in her palm,He tied the hammock to a tall coconut palm
+trunk,tree,car storage,The oak has a thick trunk,The sedan has a spacious trunk
+trunk,tree,car storage,Roots spread beneath the trunk,The valet opened the trunk
+trunk,tree,car storage,Branches grow from the trunk,The car had a locked trunk
+trunk,tree,car storage,The lumberjack cut the trunk,We packed bags in the trunk
+trunk,tree,car storage,The tree had a hollow trunk,The suitcase fit in the trunk
+trunk,tree,car storage,We counted rings in the trunk,The taxi had a small trunk
+trunk,tree,car storage,The squirrel climbed the trunk,Groceries filled the trunk
+trunk,tree,car storage,Moss grew on the trunk,A mechanic fixed the car trunk
+trunk,tree,car storage,The storm split the pine trunk,The convertible has a narrow trunk
+trunk,tree,car storage,A bear scratched the tree trunk,The shopping bags filled the trunk
+trunk,tree,car storage,The saw went through the trunk,The rental car lacked a trunk
+trunk,tree,car storage,The cedar has a straight trunk,The chauffeur loaded the trunk
+trunk,tree,car storage,The bark covered the trunk,The key unlocked the trunk
+trunk,tree,car storage,The forest fire charred the trunk,The driver put luggage in the trunk
+trunk,tree,car storage,The carpenter measured the fallen trunk,The spare tire sits in the trunk
+trunk,tree,car storage,A vine wrapped around the trunk,A button released the rear trunk
+trunk,tree,car storage,Sap ran down the trunk,The passenger gently shut the trunk
+trunk,tree,car storage,The old maple had a twisted trunk,The golf clubs went into the trunk
+trunk,tree,car storage,The woodpecker drilled into the trunk,Fuel cans rattled in the rear trunk
+trunk,tree,car storage,The beaver gnawed the trunk,The family stored extra blankets in the trunk
+bass,fish,music,The angler caught a bass,The orchestra needed a double bass
+bass,fish,music,The lake contains striped bass,The musician played the bass
+bass,fish,music,The lure attracted a bass,The track has heavy bass
+bass,fish,music,The fisherman released the bass,The sound system delivers powerful bass
+bass,fish,music,The boat carried fresh bass,The speakers produced deep bass
+bass,fish,music,The pond was stocked with bass,The jazz trio featured electric bass
+bass,fish,music,We grilled a large bass,The producer boosted the bass
+bass,fish,music,The bait hooked a bass,The band needed more bass
+bass,fish,music,The chef prepared sea bass,The headphones emphasize the bass
+bass,fish,music,The net caught a bass,We heard the pounding bass
+bass,fish,music,We fished for bass,The amplifier controls the bass
+bass,fish,music,The rod bent under a fighting bass,The dance floor shook with the bass
+bass,fish,music,The menu featured baked bass,The recording lacked low bass
+bass,fish,music,The dock was popular for catching bass,The subwoofer adds extra bass
+bass,fish,music,The diver spotted a school of bass,He tuned the strings of his bass
+bass,fish,music,The stream supports native bass,The drummer followed the bass
+bass,fish,music,The river holds smallmouth bass,We turned up the deep bass
+bass,fish,music,The fishing tournament rewards the biggest local bass,The chorus opens with a pulsing bass
+bass,fish,music,He cast his fishing line for striped bass,The audience felt the vibration of the bass
+bass,fish,music,The cook carefully removed bones from the bass,The engineer adjusted the volume of the bass
+date,calendar,fruit,The calendar shows today's date,The dessert contains a dried date
+date,calendar,fruit,We confirmed the wedding date,We tasted a sweet date
+date,calendar,fruit,The contract lists a start date,The recipe uses a chopped date
+date,calendar,fruit,The passport has an expiry date,The merchant sold a ripe date
+date,calendar,fruit,The deadline moved to a later date,She stuffed a walnut into a date
+date,calendar,fruit,The ticket shows the departure date,The child ate a sticky date
+date,calendar,fruit,The email announced the launch date,The palm produced a golden date
+date,calendar,fruit,The stamp recorded the exact date,The cook blended a softened date
+date,calendar,fruit,The clerk corrected the birth date,The cereal contained a diced date
+date,calendar,fruit,The diary entry begins with a date,The fruit bowl held a single date
+date,calendar,fruit,The museum label gives an approximate date,The smoothie contained a frozen date
+date,calendar,fruit,The wedding invitation included the exact date,The knife sliced through a soft date
+date,calendar,fruit,She changed the original team meeting date,The shopper selected a plump date
+date,calendar,fruit,The local historian verified the exact date,The snack included a pitted date
+date,calendar,fruit,They postponed the official album release date,The orchard yielded a large date
+date,calendar,fruit,The form requires a valid birth date,The trail mix includes a dried date
+date,calendar,fruit,The event needs a new opening date,They removed the stone from a date
+date,calendar,fruit,The lease specifies a renewal start date,The market stall offered a fresh date
+date,calendar,fruit,The printed invoice shows the final payment date,The baker removed the pit from the date
+date,calendar,fruit,The updated schedule lists the official opening date,The toddler chewed a seedless date
+court,law,sports,The judge entered the court,The net divides the court
+court,law,sports,The lawyer appeared in court,The referee inspected the court
+court,law,sports,The jury returned to court,The player crossed the court
+court,law,sports,The case went to court,The rain soaked the court
+court,law,sports,The appeal reached the highest court,The tennis players entered the court
+court,law,sports,The trial began in federal court,The ball landed on the court
+court,law,sports,The ruling came from the court,The coach walked onto the court
+court,law,sports,The attorney filed papers in court,The team practiced on the court
+court,law,sports,The accused was summoned to court,The tournament used a clay court
+court,law,sports,The dispute ended up in court,The match began on center court
+court,law,sports,The petition was submitted to the court,The athletes warmed up on the court
+court,law,sports,The legal team challenged the order in court,The rackets were left beside the court
+court,law,sports,The magistrate presided over the court,The sneakers squeaked on the court
+court,law,sports,The key witness testified in court,The serve bounced off the court
+court,law,sports,The defendant finally faced the court,The basketball rolled across the court
+court,law,sports,The prosecutor formally addressed the court,The grounds crew swept the court
+court,law,sports,The new evidence convinced the court,The doubles partners shared a court
+court,law,sports,The verdict shocked the entire court,The school built a volleyball court
+court,law,sports,The lawsuit was settled out of court,The stadium housed an indoor tennis court
+court,law,sports,The bailiff called the late witness into court,The crowd watched from beside the main tennis court
+file,digital,tool,The server stores a backup file,The workshop keeps a metal file
+file,digital,tool,The program opened a text file,The locksmith used a narrow file
+file,digital,tool,The email included a PDF file,The toolbox contained a flat file
+file,digital,tool,The disk contained a hidden file,The steel dulled the file
+file,digital,tool,The cloud service synced the file,The bench held a coarse file
+file,digital,tool,The software reads a configuration file,The rough handle needed a file
+file,digital,tool,The application failed to save the file,He smoothed the edge with a file
+file,digital,tool,The laptop could not locate the file,The carpenter gripped the file
+file,digital,tool,She downloaded the latest project backup file,The craftsman used a round file
+file,digital,tool,He accidentally deleted the original source file,The cabinetmaker needed a fine file
+file,digital,tool,The browser automatically saved the image file,We shaped the handle with a file
+file,digital,tool,The user renamed the downloaded text file,He polished the brass with a file
+file,digital,tool,The virus corrupted the main system configuration file,She sharpened the blade with a file
+file,digital,tool,We compressed the original high quality image file,The manicure kit included a nail file
+file,digital,tool,The folder contains one small audio recording file,The mechanic removed burrs with a file
+file,digital,tool,The password protects the private financial data file,The jeweler shaped silver with a file
+file,digital,tool,He uploaded a large video project backup file,The technician trimmed the plastic with a file
+file,digital,tool,The editor exported a new high resolution video file,The metalworker cleaned the teeth of the file
+file,digital,tool,The system restored the missing customer account data file,The blacksmith worked the edge with a file
+file,digital,tool,The code writes a daily server error log file,The machinist reached for a diamond file
+scale,weighing,music,She weighed herself on the scale,The guitarist learned a new scale
+scale,weighing,music,The kitchen has a digital scale,The student sang a descending scale
+scale,weighing,music,The nurse checked my weight on the scale,The music lesson covered the chromatic scale
+scale,weighing,music,The package sat on the scale,The flute player practiced the scale
+scale,weighing,music,The baker measured flour with a scale,The pianist practiced a minor scale
+scale,weighing,music,The butcher calibrated the scale,She played a major scale
+scale,weighing,music,The luggage exceeded the limit on the scale,The notes form a pentatonic scale
+scale,weighing,music,The bathroom floor held a scale,The trumpet player mastered the scale
+scale,weighing,music,The pharmacist weighed powder on a scale,The singer warmed up with a scale
+scale,weighing,music,The grocer put apples on the scale,The clarinet student learned the major scale
+scale,weighing,music,The dial showed pounds on the scale,The choir rehearsed a rising scale
+scale,weighing,music,The baby lay on the scale,The song uses a blues scale
+scale,weighing,music,The lab technician balanced the scale,The keyboard teacher demonstrated a scale
+scale,weighing,music,The bag weighed ten kilos on the scale,The violinist played every note of the scale
+scale,weighing,music,He stepped barefoot onto the scale,The musician improvised over a minor scale
+scale,weighing,music,The parcel went onto the postal scale,He sang each pitch of the scale
+scale,weighing,music,The truck rolled onto the scale,The melody follows a major scale
+scale,weighing,music,The cook reset the kitchen scale,The composer chose a minor scale
+scale,weighing,music,The jeweler weighed gold on a scale,The exercise begins with a simple musical scale
+scale,weighing,music,The doctor asked me to stand on the scale,The pianist played an ascending natural minor scale
+rock,stone,music,The climber gripped the rock,The singer moved from jazz to rock
+rock,stone,music,The river smoothed the rock,The guitarist played classic rock
+rock,stone,music,The geologist examined the rock,The radio station plays alternative rock
+rock,stone,music,The window was broken by a rock,The critic reviewed a decade of rock
+rock,stone,music,We skipped a flat rock,The band performs hard rock
+rock,stone,music,The volcano produced molten rock,The album blends blues and rock
+rock,stone,music,The lizard rested on a rock,The drummer grew up playing rock
+rock,stone,music,The miner drilled through solid rock,The crowd danced to heavy rock
+rock,stone,music,She collected a volcanic rock,We listened to progressive rock
+rock,stone,music,The waves battered the rock,The concert featured punk rock
+rock,stone,music,The trail wound around a large rock,He tuned the radio to classic rock
+rock,stone,music,The hammer split the rock,The festival celebrates indie rock
+rock,stone,music,The canyon walls exposed ancient rock,The record store specializes in rock
+rock,stone,music,The tires struck a sharp rock,The musicians combined country and rock
+rock,stone,music,The fossil was trapped in rock,The headphones filled with loud rock
+rock,stone,music,The quarry supplied crushed rock,The playlist includes soft rock
+rock,stone,music,The shovel hit a buried rock,She really enjoys experimental alternative rock
+rock,stone,music,The glacier left a massive rock,The club hosts live indie rock
+rock,stone,music,The stream flowed over smooth rock,The soundtrack features instrumental hard rock
+rock,stone,music,He carved his name into the rock,The teenager discovered early British psychedelic rock
+match,contest,fire starter,The referee stopped the match,The camper struck a match
+match,contest,fire starter,The team won the match,The candle needed a match
+match,contest,fire starter,The stadium hosted a football match,The box contained one dry match
+match,contest,fire starter,The fans watched the match,The smoker lit a match
+match,contest,fire starter,The tournament opened with a tough match,The fuse caught fire from a match
+match,contest,fire starter,The score remained tied throughout the match,The damp box held a single match
+match,contest,fire starter,The crowd cheered during the match,The wind blew out the match
+match,contest,fire starter,The players prepared for the final match,The paper caught fire from the match
+match,contest,fire starter,The rivals drew their final match,The flame burned down the match
+match,contest,fire starter,The announcer introduced the wrestling match,The fire started with a tiny match
+match,contest,fire starter,The club scheduled a friendly match,The cook struck a wooden match
+match,contest,fire starter,The rivals played a close match,The lantern needed a burning match
+match,contest,fire starter,The rain delayed the cricket match,The child dropped a lit match
+match,contest,fire starter,The spectators left after the match,The spark came from a match
+match,contest,fire starter,The athlete trained for a boxing match,The smoke rose from a spent match
+match,contest,fire starter,The broadcast covered the entire match,The breeze extinguished the match
+match,contest,fire starter,The coach reviewed the entire opening league match,The fireplace was lit with a single match
+match,contest,fire starter,The champion lost the first international tennis match,The hiker protected the last dry match
+match,contest,fire starter,The captain celebrated winning the final league match,The stove would not light without a match
+match,contest,fire starter,The league postponed the next home football match,The sulfur coated the tip of the match
