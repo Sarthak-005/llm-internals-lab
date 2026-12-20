@@ -1,0 +1,4 @@
+temperature,n_questions,n_answerable,answerable_majority_acc,all_majority_acc,mean_surface_clusters,mean_semantic_clusters,mean_self_consistency,mean_semantic_entropy_bits,auroc_answerable_weighted_norm,auroc_all_weighted_norm
+0.40,18,15,1.0000,1.0000,1.778,1.111,0.9861,0.0590,,
+0.70,18,15,1.0000,1.0000,2.222,1.278,0.9653,0.1413,,
+1.00,18,15,1.0000,1.0000,3.056,1.778,0.8958,0.4092,,

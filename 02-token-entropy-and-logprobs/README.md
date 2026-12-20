@@ -1,16 +1,37 @@
 # Token Doubt Inside Qwen
 
-Ask Qwen2.5-1.5B-Instruct *“In what year was the Battle of Waterloo fought? Answer in one complete sentence”* and *“Who wrote the Russian novel The Master and Margarita?”* Greedy decoding returns two equally fluent replies: *“The Battle of Waterloo was fought in 1815.”* and *“Dmitri Makharovich Sholokhov”* (wrong; the author is Mikhail Bulgakov). Rendered as text, both strings look decisive. Beneath the text, the language-modeling head (`lm_head`) tells a different story: every digit of *1815* was chosen with probability **1.0000** and **0.0000 bits** of Shannon entropy, whereas the name pivot ` Mak` in *Makharovich* won with probability **0.2880** over four competing continuations (` Sh` at 0.1844, ` Pr` at 0.06, ` Med` at 0.05, ` Nab` at 0.05) at **4.3874 bits** of entropy. Across 185 answerable factual and arithmetic prompts, localizing log-probabilities to the answer-critical span separated right answers from mistakes with **0.9477–0.9594 AUROC**, compared with **0.6735** for a response-length baseline and **0.5000** for chance.
+When you ask a language model two questions—one it genuinely knows and one where it is guessing—both replies arrive looking equally confident on the screen.
 
-## What the model saw and what I measured
+Ask Qwen2.5-1.5B-Instruct *“In what year was the Battle of Waterloo fought? Answer in one complete sentence”* and it writes: **“The Battle of Waterloo was fought in 1815.”** (Right.) Ask it *“Who wrote the Russian novel The Master and Margarita?”* and it writes: **“Dmitri Makharovich Sholokhov”** (Wrong—the real author is Mikhail Bulgakov.)
 
-The dataset contains 215 short-answer questions across six controlled categories: 40 common facts (`common_fact`), 45 harder factual recall items (`obscure_fact`), 40 exact integer calculations (`arithmetic`), 30 unanswerable prompts built around invented entities (`fabricated`, paired `ep01`–`ep30` with matching sentence templates in `common_fact`), and 60 paired format-control prompts (`format_terse` and `format_verbose`, `fp01`–`fp30`) asking the exact same 30 questions either in one word or in one complete sentence. [Read the questions](questions.csv).
+As plain text, you cannot tell solid recall apart from a fluent guess. This lab opens up the model's final vocabulary projection (`lm_head`) right before each token is chosen to inspect the full probability distribution across all **151,665** vocabulary tokens. In that hidden distribution, every digit of *1815* was chosen with **100% probability** (**1.0000**) and **0.0000 bits** of entropy, whereas the name piece ` Mak` in *Makharovich* won with just **28.80% probability** (**0.2880**) over four competing continuations (` Sh` at 18.44%, ` Pr` at 6%, ` Med` at 5%, ` Nab` at 5%) at **4.3874 bits** of entropy. Across 185 answerable factual and arithmetic questions, focusing log-probabilities on the answer-bearing tokens separated right answers from mistakes with **0.9477–0.9594 AUROC**, compared with **0.6735** for an answer-length baseline and **0.5000** for random guessing.
 
-I ran the frozen `Qwen/Qwen2.5-1.5B-Instruct` checkpoint in float32 using a **two-pass verification protocol**:
-1. **Greedy generation pass.** Qwen's default `generation_config.json` enables stochastic sampling (`temperature=0.7`, `top_p=0.8`, `top_k=20`) and `repetition_penalty=1.05`, which distort `generate()` scores. I overrode these with `do_sample=False` and `repetition_penalty=1.0`, generating up to 32 tokens with `output_logits=True`.
-2. **Teacher-forced rescoring pass.** I fed the full `prompt + continuation` token sequence back through `model(..., use_cache=False)` in a single unpadded forward pass, casting logits to float32 before `log_softmax`. This single pass yields exact distributions for both prompt tokens and generated tokens while independently verifying Pass 1: across all 215 traces (12,265 scored token positions), the maximum log-probability discrepancy between passes was **5.51 × 10⁻⁵ nats**.
+---
 
-Qwen's tokenizer defines **151,665** tokens while `lm_head` projects onto **151,936** rows; across every step of the run, the 271 padded rows received at most **8.28 × 10⁻⁵** total probability mass. Normalized entropy divides Shannon entropy in bits by $\log_2(151{,}665) \approx 17.2105$. To avoid leaking ground-truth answers into confidence scores, continuation tokens are tagged without consulting gold labels: special stop tokens become `eos`, stopwords, punctuation, and words echoed from the question become `boilerplate`, and novel content tokens form the answer span (`answer_first` on the onset token, `answer` on subsequent tokens).
+## Three simple signals at every token
+
+At each step of reading a prompt or writing an answer, the model produces a probability distribution over its vocabulary. I record three complementary numbers from that distribution ([scoring.py](src/scoring.py)):
+
+1. **Chosen-token probability and logprob.** How much probability (`0` to `1`) the model placed on the token it actually picked. Its natural logarithm (`logprob`) is `0` when probability is `1.00` and becomes more negative as probability drops (for example, `p = 0.2880` gives `logprob = -1.2449`).
+2. **Top-2 margin (`p1 - p2`).** How far ahead the winning token was compared with the runner-up. A `0.998` vs. `0.001` landslide (margin `0.997`) is very different from a `0.288` vs. `0.184` photo finish (margin `0.104`).
+3. **Shannon entropy (in bits).** How spread out the model's doubt is across the *entire* vocabulary. `0 bits` means 100% of the probability sits on one token; `4+ bits` means probability is scattered across many competing options.
+
+---
+
+## What the model saw and how I measured it
+
+The benchmark ([questions.csv](questions.csv)) contains **215 short-answer questions** across six controlled groups:
+- **`common_fact` (40)**: Everyday encyclopedic facts (capitals, elements, planets, authors, famous dates).
+- **`obscure_fact` (45)**: Harder factual recall (treaty years, heavier atomic numbers, lesser-known capitals, moons, SI units).
+- **`arithmetic` (40)**: Exact multi-digit addition, subtraction, and multiplication (`14 × 15` up to `164 × 29`).
+- **`fabricated` (30)**: Unanswerable questions about plausible invented entities (*Veloria*, *Henrik Valenkov*, *Korvathium*), paired 1-to-1 (`ep01`–`ep30`) with identical sentence templates in `common_fact`.
+- **`format_terse` (30) & `format_verbose` (30)**: The exact same 30 questions (`fp01`–`fp30`) asked twice—once requesting a one-word reply and once requesting one complete sentence.
+
+To measure clean probabilities on frozen `Qwen/Qwen2.5-1.5B-Instruct`, [decode.py](src/decode.py) runs **every prompt twice**:
+1. **Pass 1 — Greedy generation.** Qwen's default `generation_config.json` turns on random sampling (`temperature=0.7`, `top_p=0.8`, `top_k=20`) and a `1.05` repetition penalty, which alter the probabilities `generate()` reports. I switch those off (`do_sample=False`, `repetition_penalty=1.0`) so the model always picks its true top token.
+2. **Pass 2 — Teacher-forced rescoring.** I feed the full `question + generated answer` back into the model in one unpadded forward pass (`use_cache=False`, float32 `log_softmax`). This single pass gives probabilities for **both the prompt tokens and the generated answer tokens**, and checks Pass 1 for bugs: across all 215 questions (12,265 scored tokens), the two passes agreed within **5.51 × 10⁻⁵** logprob units. (Qwen's `lm_head` also pads its 151,665 real tokens out to 151,936 rows; the 271 unused rows received at most **8.28 × 10⁻⁵** probability mass.)
+
+**Separating filler words from the actual answer (without cheating).** If a sentence says *“The capital of Italy is Rome.”*, most of those tokens simply echo the question. Without looking at the gold answer key, the span tagger labels chat markers as `template` or `eos`, user words as `prompt`, stopwords/punctuation/question-echoed words as `boilerplate`, and new content words as the answer span (`answer_first` for the first answer token, `answer` for the rest).
 
 | Category | Questions | Correct | Accuracy | Mean content tokens | Mean answer min prob | Mean peak answer entropy (bits) |
 |---|---:|---:|---:|---:|---:|---:|
@@ -23,23 +44,27 @@ Qwen's tokenizer defines **151,665** tokens while `lm_head` projects onto **151,
 
 [Category summaries](results/lab215/categories.csv) · [Per-sequence scores](results/lab215/sequences.csv) · [All 12,265 token measurements](results/lab215/tokens.csv).
 
-## 1. What does local decision fragility look like inside a single answer?
+---
 
-**Question and method.** Greedy decoding records only the winning token ID at each step. To see what text hides, I inspected per-token selected probability $p(y_t)$, top-1 minus top-2 probability margin ($p_1 - p_2$), Shannon entropy across all 151,665 vocabulary items, and the top-5 rival tokens on a confident factual recall trace (`fv23`) versus a contested hallucination (`of36`).
+## 1. Anatomy of a known answer vs. a guessed answer
 
-**Results.** On `fv23` (*Waterloo*), every boilerplate word and all four single-digit tokens of `1815` had $p \ge 0.98$, culminating in $p = 1.0000$, margin **1.0000**, and **0.0000 bits** of entropy across the answer digits. On `of36` (*The Master and Margarita*), Qwen began with `D` ($p = 1.00$, $H = 0.04$ bits), hesitated at ` Mak` ($p = 0.2880$, margin **0.1036**, $H = 4.3874$ bits) and ` Sh` ($p = 0.52$, $H = 4.32$ bits), and then snapped back to near-determinism on the Russian surname suffix `ok`, `h`, `ov` ($p = 1.00$, $H \le 0.03$ bits).
+**What I tested.** I compared token-by-token probabilities, entropy, and the top-5 competing candidates on a fact the model knows cold (`fv23`, *Battle of Waterloo*) versus a fluent hallucination (`of36`, *The Master and Margarita*).
+
+**What happened.** On *Waterloo*, every echoed word and all four digit tokens of `1815` stayed at `p ≥ 0.98`, hitting **1.0000** probability, **1.0000** margin, and **0.0000 bits** of entropy across the date. On *The Master and Margarita*, Qwen started confidently with `D` (`p = 1.00`, `0.04 bits`), stumbled at the middle-name pivot ` Mak` (`p = 0.2880`, margin **0.1036**, **4.3874 bits**) and surname start ` Sh` (`p = 0.52`, `4.32 bits`), and then **snapped back to 100% certainty** on the ending pieces `ok`, `h`, `ov` (`p = 1.00`, `≤ 0.03 bits`).
 
 ![Token-by-token probability, Shannon entropy, and top-5 rivals on a confident versus contested answer](results/lab215/01_token_anatomy.png)
 
-**Inference.** Uncertainty during factual or multi-digit generation is sharply localized. Once an entity prefix (`Shol-`) or arithmetic carry is committed, downstream completion tokens frequently become deterministic again. Averaging across an entire name or sentence lets confident suffix tokens mask the single fragile branching point that steered the answer wrong. Conversely, low entropy is not proof of truth: on `ar14` (`64 × 47 = 3008`), Qwen answered `2928` with minimum token probability **0.8007**, and on `fb29` (*Helios 19 landing on Mercury*) it hallucinated `1974` with minimum probability **0.9734**.
+**What this means.** Factual guesswork is usually **sharply localized** to one or two branching tokens. Once the model commits to `Shol-`, there is only one way to finish spelling *Sholokhov*, so later tokens look 100% certain again. That is why tracking the **weakest-link token (`min_logprob`)** catches guesses that an average would smooth away. At the same time, high certainty does not *guarantee* truth: on `ar14` (`64 × 47 = 3008`), Qwen answered `2928` with minimum probability **0.8007**, and on `fb29` (*Helios 19 landing on Mercury*) it hallucinated `1974` with minimum probability **0.9734**.
 
-## 2. Which token roles carry distributional doubt?
+---
 
-**Question and method.** Every scored position belongs to one of six structural roles: chat wrapper (`template`), user question (`prompt`), echoed framing/punctuation (`boilerplate`), answer onset (`answer_first`), answer continuation (`answer`), or stop token (`eos`). I aggregated token probability, entropy, top-2 margin, and the fraction of contested choices ($p < 0.50$) within each role. [All role measurements](results/lab215/roles.csv).
+## 2. Where does doubt actually live in a sentence?
 
-**Results.** Among generated tokens, `answer_first` had the highest mean entropy (**0.5617 bits**, IQR **0.6719**) and the highest rate of sub-0.50 probability choices (**7.44%**), more than double `boilerplate` (**3.12%**) and eight times `eos` (**0.93%**). Half of all `boilerplate` tokens had entropy below **0.0037 bits** (median $p = 0.9997$); the occasional moderate-entropy `boilerplate` token came from optional trailing punctuation—for example, on `cf01` (*capital of France*), `Paris` had $p = 0.9984$ while the trailing period `.` split **0.5620** versus **0.4366** for immediate `<|im_end|>`.
+**What I tested.** I grouped all scored tokens by their structural job—`prompt`, `answer_first`, `answer`, `boilerplate`, and `eos`—to see which parts of generation carry real competition and which parts are automatic. [All role measurements](results/lab215/roles.csv).
 
-| Role | Token count | Mean prob | Median prob | Mean entropy (bits) | Mean margin | Share with $p < 0.50$ |
+**What happened.** Filler words (`boilerplate`) and stop tokens (`eos`) are almost completely deterministic: half of all `boilerplate` tokens have entropy below **0.0037 bits** (median probability **0.9997**). Doubt spikes at the **very first answer token (`answer_first`)**, which has the highest average entropy (**0.5617 bits**) and drops below `0.50` probability **7.44%** of the time—more than twice as often as `boilerplate` (**3.12%**) and eight times as often as `eos` (**0.93%**). When `boilerplate` *does* show moderate entropy, it is usually harmless punctuation: on `cf01` (*capital of France*), `Paris` had probability **0.9984**, while the optional period `.` split **0.5620** vs. **0.4366** for stopping immediately.
+
+| Role | Token count | Mean prob | Median prob | Mean entropy (bits) | Mean margin | Share with `p < 0.50` |
 |---|---:|---:|---:|---:|---:|---:|
 | `prompt` | 2,844 | 0.4451 | 0.2778 | 2.4800 | 0.5336 | 53.97% |
 | `answer_first` | 215 | 0.8891 | 0.9862 | 0.5617 | 0.8286 | 7.44% |
@@ -49,41 +74,49 @@ Qwen's tokenizer defines **151,665** tokens while `lm_head` projects onto **151,
 
 ![Shannon entropy by token role and answer-span fragility across question categories](results/lab215/02_doubt_by_role.png)
 
-**Inference.** Doubt concentrates at the onset of new factual content (`answer_first`) and on subsequent digit or subword decisions (`answer`, especially in `arithmetic` at **1.1425 bits** and `fabricated` at **2.4511 bits**). Scaffolding words and stop tokens behave nearly deterministically, yet occasional formatting splits (such as `.` versus `<|im_end|>`) inject lexical noise into unlocalized sequence minimums.
+**What this means.** Real uncertainty concentrates where new factual content begins (`answer_first`) and where multi-digit arithmetic (**1.1425 bits** peak entropy) or ungrounded names (**2.4511 bits**) unfold. Meanwhile, punctuation splits like `.` vs. `<|im_end|>` add meaningless noise unless boilerplate is filtered out.
 
-## 3. Why does raw sequence likelihood fail as a confidence score?
+---
 
-**Question and method.** Multiplying step probabilities (summing negative log-probabilities) conflates certainty with brevity, while plain length normalization averages factual tokens together with echoed scaffolding. Across all 215 prompts I measured the length correlation of raw sequence log-likelihood (`full_sum_logprob`), then isolated the effect on 30 matched `fp01`–`fp30` pairs (`format_terse` vs. `format_verbose`) asking identical questions under different length instructions. [All 30 format-pair measurements](results/lab215/format_pairs.csv).
+## 3. Why naive "whole-sentence likelihood" fails
 
-**Results.** Across all 215 responses, `full_sum_logprob` correlated negatively with continuation length ($r = -0.3655$). On the 30 controlled pairs, asking for a complete sentence increased mean length 4.1× (from **2.63** to **10.90** tokens) while answer-span length stayed nearly constant (**2.63** vs. **2.73** tokens) and accuracy slightly rose (**93.33%** to **96.67%**). Despite equal or better accuracy, raw `full_sum_logprob` worsened more than threefold, dropping from **-0.1169 nats** to **-0.3583 nats** ($\Delta = -0.2414$). Meanwhile, `full_mean_logprob` moved *upward* from **-0.0425** to **-0.0322 nats** ($\Delta = +0.0103$) because echoed question words averaged near-unit probability. On `fp12` (*hardest mineral on the Mohs scale*), terse *“Diamond”* was right (`logprob = -0.1846`, $p = 0.8314$), whereas verbose *“Talc is the hardest natural mineral on the Mohs scale.”* was **wrong**: the answer token `Talc` fell to $p = 0.3837$ (`answer_mean_logprob = -0.4856`), yet 11 boilerplate tokens diluted `full_mean_logprob` up to **-0.1005** (geometric-mean probability **0.9044**)—ranking the wrong full sentence *above* the right one-word answer.
+**What I tested.** People often score an LLM response by summing (multiplying) or averaging all of its token logprobs. I checked how raw summed logprob behaves as answers get longer across all 215 prompts, and then tested the **exact same 30 facts** (`fp01`–`fp30`) under one-word (`format_terse`) vs. full-sentence (`format_verbose`) instructions. [All 30 format-pair measurements](results/lab215/format_pairs.csv).
 
-| Metric across 30 matched facts | Terse (`format_terse`) | Verbose (`format_verbose`) | Verbose minus terse |
+**What happened.** Two opposite distortions appeared:
+1. **Raw summed logprob punishes longer answers.** Across all 215 replies, raw `full_sum_logprob` correlated negatively with token count ($r = -0.3655$). On the 30 matched pairs, writing a full sentence made responses **4.1× longer** (**2.63 → 10.90** tokens) while accuracy actually rose slightly (**93.33% → 96.67%**)—yet raw `full_sum_logprob` got **3.1× worse** (**-0.1169 → -0.3583**).
+2. **Whole-sentence averages let filler words hide wrong answers.** On `fp12` (*hardest natural mineral on the Mohs scale*), the one-word answer *“Diamond”* was right (`p = 0.8314`, `logprob = -0.1846`). The full-sentence reply *“Talc is the hardest natural mineral on the Mohs scale.”* was **wrong**: `Talc` dropped to `p = 0.3837` (`answer_mean_logprob = -0.4856`), **but** 11 easy echoed words pulled the full-sentence average up to **-0.1005** (a **90.44%** geometric-mean token probability)—scoring the wrong full sentence *higher* than the right one-word answer!
+
+| Metric across 30 matched facts | Terse (1 word) | Verbose (1 sentence) | Verbose minus terse |
 |---|---:|---:|---:|
 | Accuracy | 93.33% (28/30) | 96.67% (29/30) | +3.33 pp |
 | Mean content tokens | 2.63 | 10.90 | +8.27 |
-| Raw `full_sum_logprob` (nats) | -0.1169 | -0.3583 | -0.2414 |
-| Length-normalized `full_mean_logprob` (nats) | -0.0425 | -0.0322 | +0.0103 |
-| Localized `answer_mean_logprob` (nats) | -0.0425 | -0.0491 | -0.0066 |
+| Raw `full_sum_logprob` | -0.1169 | -0.3583 | -0.2414 |
+| Whole-sentence `full_mean_logprob` | -0.0425 | -0.0322 | +0.0103 |
+| Answer-only `answer_mean_logprob` | -0.0425 | -0.0491 | -0.0066 |
 
 ![Length penalty on raw sum logprob, controlled terse-versus-verbose pairs, and boilerplate distortion](results/lab215/03_length_and_boilerplate.png)
 
-**Inference.** Raw sequence likelihood systematically penalizes longer answers, while whole-sentence mean log-probability is distorted in both directions: high-probability echoed words inflate confidence on wrong verbose sentences, and optional trailing punctuation drags down confidence on crisp one-word replies. Normalizing *and* localizing to answer-bearing tokens removes most of both biases.
+**What this means.** Summing across the whole response penalizes verbosity, while averaging across the whole response rewards echoed boilerplate (and penalizes crisp one-word answers that add a trailing period). You have to **normalize for length and localize to the answer span** (`-0.0425` vs. `-0.0491`) to get a format-fair score.
 
-## 4. Does the model register unfamiliar entities while reading the prompt?
+---
 
-**Question and method.** Because the teacher-forced pass scores prompt positions too, we can check whether Qwen registers surprise *before* generating an answer when a real entity (`France`, `Albert Einstein`, `Versailles`) is swapped for a plausible fabrication (`Veloria`, `Henrik Valenkov`, `Morvathia`) inside 30 identical prompt frames (`ep01`–`ep30`). I measured mean and peak surprisal ($-\log_2 p$) across the entity subwords in the prompt and compared downstream continuation behavior. [All 30 entity-pair measurements](results/lab215/entity_pairs.csv).
+## 4. Does the model "notice" fake names while reading the question?
 
-**Results.** Fabricated entities produced higher mean prompt surprisal in **28 of 30** matched templates (**11.6329 bits** vs. **4.6936 bits**; $\Delta = +6.9393$ bits) and higher peak subword surprisal in **all 30 of 30** templates (**18.5936 bits** vs. **6.6366 bits**). Because BPE splits unfamiliar names into more pieces (**3.87** vs. **1.87** subwords on average), two single-token real nouns (`Sodium`, `Titan`) had slightly higher *mean* surprisal than five- or four-subword fabrications (`Zorvathine`, `Thalassor`) whose predictable suffixes (`-ine`, `-or`) lowered their subword average; restricting to the 17 multi-subword real entities eliminated this dilution (**17/17** fabricated higher, **10.4536** vs. **2.8902 bits**). Despite that strong prompt-side novelty signal, Qwen abstained on only **8 of 30** fabricated questions (**26.67%**, e.g. *“Veloria is not a real country”*) and hallucinated concrete answers on **22 of 30** (**73.33%**)—though hallucinated answers carried **5.2×** the peak answer entropy of their matched real-fact counterparts (**2.6193** vs. **0.5015 bits**).
+**What I tested.** Because Pass 2 also scores every token in the user's question, I swapped real entities (*France*, *Albert Einstein*, *Versailles*) for invented ones (*Veloria*, *Henrik Valenkov*, *Morvathia*) inside 30 identical question templates (`ep01`–`ep30`) and measured how "surprised" ($-\log_2 p$) the model was while reading the entity name. [All 30 entity-pair measurements](results/lab215/entity_pairs.csv).
+
+**What happened.** While reading the prompt, Qwen registered higher average surprise on the fake entity in **28 of 30** pairs (**11.6329 bits** vs. **4.6936 bits**) and higher peak subword surprise in **all 30 of 30** pairs (**18.5936 bits** vs. **6.6366 bits**; and **17 of 17** on multi-subword names, **10.4536** vs. **2.8902 bits**). Internally, the model immediately notices that *Veloria* and *Korvathium* are unfamiliar. Yet when generating an answer, it said the entity does not exist on only **8 of 30** questions (**26.67%**) and invented a specific answer on **22 of 30** (**73.33%**)—though those 22 hallucinations had **5.2× higher** peak answer entropy than their matched real-fact answers (**2.6193** vs. **0.5015 bits**).
 
 ![Prompt entity surprisal across 30 matched templates and downstream answer-span entropy](results/lab215/04_prompt_surprisal.png)
 
-**Inference.** The base distribution inside `lm_head` detects unfamiliar entities immediately during prompt encoding, and output distributions remain substantially flatter on most fabricated completions. Yet greedy decoding still picks the mode of that flat distribution 73% of the time unless an explicit abstention rule (studied in Lab 05) acts on the distributional signal.
+**What this means.** The model's probability layer flags unfamiliar entities *before* a single answer token is generated, and its output distribution stays much flatter when hallucinating about them. Greedy decoding simply picks the highest bump on that flat distribution unless an abstention rule (Lab 05) steps in.
 
-## 5. How well do single-pass token scores separate right from wrong answers?
+---
 
-**Question and method.** As a bridge to Labs 04 and 05, I evaluated each sequence score as a zero-training ranking signal for correctness using Area Under the ROC Curve (AUROC), checked against a negative token-length baseline (`-full_tokens`) and random chance (`0.5000`), both on the **185 answerable questions** (161 correct, 24 wrong) and across **all 215 prompts** (169 correct, 46 wrong). [Full AUROC table](results/lab215/auroc.csv).
+## 5. Can single-pass token scores predict when the model is wrong?
 
-**Results.** Every answer-localized metric outperformed every unlocalized full-sequence metric on both subsets. On the 185 answerable questions, `answer_sum_logprob` (**0.9594**), `answer_min_logprob` (**0.9477**), and `-answer_max_entropy` (**0.9462**) led all indicators, well clear of `full_mean_logprob` (**0.9156**) and the length baseline (**0.6735**). Including the 30 fabricated prompts widened the penalty on unlocalized `full_sum_logprob`, which dropped from **0.9270** to **0.8796** because multi-word abstentions (*“Korvathium is not a real element on the periodic table.”*) accumulated more negative summed log-likelihood than one-token hallucinations (`Fe`, `Jupiter`).
+**What I tested.** Without training any classifier or peeking at ground truth, I ranked responses from most confident to least confident using each metric and measured **AUROC** (`1.0000` = perfect separation of right vs. wrong; `0.5000` = coin flip), comparing answer-only scores against whole-sentence scores and a simple response-length baseline (`-full_tokens`). [Full AUROC table](results/lab215/auroc.csv).
+
+**What happened.** Every answer-localized score beat every whole-sentence score on both the **185 answerable questions** (161 right, 24 wrong) and **all 215 questions** (169 right, 46 wrong). Answer-span logprob and peak entropy reached **0.9462–0.9594 AUROC**, well ahead of whole-sentence average logprob (**0.9156**) and length alone (**0.6735**). When the 30 fabricated questions were included, raw whole-sentence `full_sum_logprob` fell to **0.8796** because helpful multi-word refusals (*“Korvathium is not a real element on the periodic table.”*) accumulated more length penalty than one-word hallucinations (`Fe`, `Jupiter`).
 
 | Score | AUROC (185 answerable) | AUROC (all 215) | Mean on correct (185) | Mean on wrong (185) |
 |---|---:|---:|---:|---:|
@@ -100,11 +133,23 @@ Qwen's tokenizer defines **151,665** tokens while `lm_head` projects onto **151,
 
 ![ROC curves and AUROC ranking of answer-localized versus full-sequence and length baselines](results/lab215/05_error_discrimination.png)
 
-**Inference.** Single-pass `lm_head` distributions carry strong discriminative signal when localized to answer-critical tokens, with weakest-link certainty (`answer_min_logprob` and `-answer_max_entropy`) staying robust even when verbose abstentions cause raw sequence likelihood to drop. However, high AUROC only measures *ranking*: it does not tell us whether a 0.80 token probability corresponds to 80% empirical accuracy (Lab 04), nor does it separate lexical paraphrase uncertainty from semantic disagreement when multiple valid phrasings compete (Lab 03).
+**What this means.** Localized single-pass token scores are a remarkably strong zero-cost signal for ranking likely mistakes above likely right answers—but **ranking is not the whole story**, which leads directly to the next three labs.
+
+---
+
+## Overall conclusions
+
+1. **Fluent text hides doubt, but `lm_head` exposes most of it.** Guesses and hallucinations usually leave a clear fingerprint—a low-probability weakest-link token with high entropy and a narrow margin over rivals—even when surrounding tokens look 100% certain.
+2. **Never score a whole sentence blindly.** Summing logprobs punishes longer answers; averaging the whole sentence lets echoed question words mask a guessed fact. Normalizing and isolating the answer-bearing tokens fixes most of both biases.
+3. **Why token scores alone are not enough (and why Lab 03 comes next):**
+   - **High entropy does not always mean ignorance (wording vs. meaning).** On `cf12` (*What kind of animal is Moby-Dick?*), Qwen answered *“Whale.”* (correct) with only **37.22%** probability and **3.1198 bits** of entropy—simply because *“Whale”*, *“A whale”*, and *“Sperm whale”* split the vote across equivalent phrasings.
+   - **Low entropy does not always mean truth.** Familiar misconceptions or arithmetic slips (like `64 × 47 = 2928` at **80.07%** probability) can still be chosen confidently on a single greedy path, and raw token probabilities are not yet calibrated percentages (Lab 04).
+
+---
 
 ## Reproduce and explore
 
-From the repository root in PowerShell, use the shared `.venv` (or create one locally) to run the full 215-question experiment, re-render figures from cache, and run the validation tests:
+From the repository root in PowerShell, create or reuse `.venv` to run all 215 questions, regenerate the tables and charts, and run the test suite:
 
 ```powershell
 python -m venv .venv
@@ -114,16 +159,16 @@ cd 02-token-entropy-and-logprobs
 ..\.venv\Scripts\python -m pytest -q
 ```
 
-After an initial run saves `scores.pt` locally (excluded from git via `.gitignore`), pass `--cache results/lab215/scores.pt` to regenerate all CSV tables and PNG figures without re-running model inference. To also run the live Qwen two-pass integration test in `pytest`, set `$env:RUN_MODEL_TESTS="1"`. [Notebook](notebooks/token_doubt.ipynb) · [Scoring math](src/scoring.py) · [Two-pass decoder](src/decode.py) · [Experiment CLI](src/lab.py) · [Saved results](results/lab215).
+After an initial run saves `scores.pt` locally (excluded from git via `.gitignore`), pass `--cache results/lab215/scores.pt` to regenerate all CSV tables and PNG figures in seconds without re-running the model. To also run the live Qwen two-pass integration test in `pytest`, set `$env:RUN_MODEL_TESTS="1"`. [Notebook](notebooks/token_doubt.ipynb) · [Scoring math](src/scoring.py) · [Two-pass decoder](src/decode.py) · [Experiment CLI](src/lab.py) · [Saved results](results/lab215).
 
 ## Limitations
 
-- **Token entropy conflates wording with meaning.** On `cf12` (*animal in Moby-Dick*), Qwen answered *“Whale.”* with `answer_min_prob = 0.3722` and `3.1198` bits of entropy because *“A whale”*, *“Sperm whale”*, and *“Whale”* split probability mass across equivalent surface phrasings. Separating lexical competition from epistemic doubt requires sampling complete answers and clustering by meaning (Lab 03).
-- **Heuristic span tagging can include or miss boundary words.** The label-free role tagger strips stopwords and question-echoed vocabulary so ground truth never leaks into the span mask. On multi-word explanations (such as *“World War II ended on September 2, 1945”*), novel month/day tokens (`September`, `2`) enter the answer span alongside `1945`, slightly widening `answer_sum_logprob`.
-- **Single greedy path, one 1.5B checkpoint, controlled dataset.** Because Qwen answered 87.03% of answerable questions right (leaving 24 errors on the 185-item subset), individual errors shift AUROC by roughly 0.5–1.5 points. All conclusions apply to greedy decoding on `Qwen2.5-1.5B-Instruct` over this 215-question benchmark.
+- **Token entropy mixes phrasing doubt with factual doubt.** A single greedy step cannot tell whether three competing tokens mean the *same* thing (*“Whale”* vs. *“A whale”*) or *incompatible* claims (*“Makharovich”* vs. *“Bulgakov”*). Separating wording from meaning requires sampling multiple full answers (Lab 03).
+- **Rule-based span tagging has boundary edge cases.** Stripping stopwords and question-echoed words avoids ground-truth leakage, but when a verbose reply adds extra unprompted detail (such as *“World War II ended on September 2, 1945”*), `September` and `2` are included alongside `1945` in the answer span.
+- **One greedy trace, one 1.5B model, 215 controlled prompts.** Because Qwen answered 161 of 185 answerable questions right (leaving 24 mistakes), each mistake shifts AUROC by roughly 0.5–1.5 points. Results describe greedy decoding on `Qwen2.5-1.5B-Instruct` over this dataset.
 
 ## Where to expand
 
-1. **Move from single tokens to sampled answer clusters (Lab 03).** Sample $K$ stochastic continuations per prompt from `questions.csv` and compare token-level entropy on *“Whale.”* (`cf12`) against semantic agreement across sampled completions.
-2. **Test probability calibration on held-out splits (Lab 04).** Bin `answer_geom_prob` and `answer_min_prob` into reliability diagrams to measure Expected Calibration Error (ECE) and test whether post-hoc temperature scaling corrects instruction-tuned overconfidence (such as `2928` at $p = 0.80$ on `ar14`).
-3. **Combine prompt surprisal with continuation entropy for abstention (Lab 05).** Build a two-feature selective classifier combining prompt entity surprisal (Experiment 4) with `answer_min_logprob` (Experiment 5) and plot risk–coverage curves across all 215 prompts, testing how many of the 22 fabricated hallucinations can be caught without sacrificing coverage on real facts.
+1. **Sample full completions and cluster by meaning (Lab 03).** Draw multiple stochastic answers per question from `questions.csv` to see whether high token entropy on *“Whale.”* collapses into 100% semantic agreement while *“Sholokhov”* fractures across different names.
+2. **Check whether probabilities are honest percentages (Lab 04).** Group predictions by confidence into reliability curves to measure Expected Calibration Error (ECE) and test post-hoc temperature scaling.
+3. **Combine prompt surprise with answer entropy to abstain safely (Lab 05).** Pair prompt entity surprisal (Experiment 4) with `answer_min_logprob` (Experiment 5) to build risk–coverage abstention curves across both real and fabricated questions.

@@ -1,0 +1,181 @@
+id,category,pair_id,entity,question,gold,aliases
+cf01,common_fact,ep01,France,What is the capital city of France?,Paris,
+cf02,common_fact,ep02,Japan,What is the capital city of Japan?,Tokyo,
+cf03,common_fact,ep03,Egypt,What is the capital city of Egypt?,Cairo,
+cf04,common_fact,ep04,Australia,What is the capital city of Australia?,Canberra,
+cf05,common_fact,ep05,Brazil,What is the capital city of Brazil?,Brasilia,
+cf06,common_fact,ep06,Canada,What is the capital city of Canada?,Ottawa,
+cf07,common_fact,ep07,Madagascar,What is the capital city of Madagascar?,Antananarivo,
+cf08,common_fact,ep08,Argentina,What is the capital city of Argentina?,Buenos Aires,
+cf09,common_fact,ep09,Macbeth,Which English playwright wrote the tragedy Macbeth?,William Shakespeare,Shakespeare
+cf10,common_fact,ep10,George Orwell,In what year was George Orwell's novel Nineteen Eighty-Four published?,1949,
+cf11,common_fact,ep11,Mary Shelley,Which monster story is Mary Shelley most famous for writing?,Frankenstein,
+cf12,common_fact,ep12,Herman Melville,What kind of animal is the title creature in Herman Melville's Moby-Dick?,whale,sperm whale
+cf13,common_fact,ep13,Albert Einstein,In what year did Albert Einstein publish his special theory of relativity?,1905,
+cf14,common_fact,ep14,Isaac Newton,Which physical force did Isaac Newton describe with his law of universal gravitation?,gravity,gravitation
+cf15,common_fact,ep15,Marie Curie,Which radioactive element named after Poland did Marie Curie co-discover?,polonium,
+cf16,common_fact,ep16,Alexander Fleming,Which antibiotic did Alexander Fleming discover in 1928?,penicillin,
+cf17,common_fact,ep17,Potassium,What is the chemical symbol for Potassium on the periodic table?,K,
+cf18,common_fact,ep18,Sodium,What is the chemical symbol for Sodium on the periodic table?,Na,
+cf19,common_fact,ep19,Gold,What is the chemical symbol for Gold on the periodic table?,Au,
+cf20,common_fact,ep20,Iron,What is the chemical symbol for Iron on the periodic table?,Fe,
+cf21,common_fact,ep21,Titan,Which ringed planet is orbited by its largest moon Titan?,Saturn,
+cf22,common_fact,ep22,Ganymede,Which gas giant planet is orbited by the moon Ganymede?,Jupiter,
+cf23,common_fact,ep23,Olympus Mons,On which planet is the giant volcano Olympus Mons located?,Mars,
+cf24,common_fact,ep24,Mount Everest,On which continent is Mount Everest located?,Asia,
+cf25,common_fact,ep25,Kilimanjaro,In which country does Mount Kilimanjaro stand?,Tanzania,
+cf26,common_fact,ep26,Nile,Into which sea does the Nile River empty?,Mediterranean,Mediterranean Sea
+cf27,common_fact,ep27,Versailles,In what year was the Treaty of Versailles signed after World War I?,1919,
+cf28,common_fact,ep28,Magna Carta,In what year did King John seal Magna Carta in England?,1215,
+cf29,common_fact,ep29,Apollo 11,In what year did the Apollo 11 mission land humans on the Moon?,1969,
+cf30,common_fact,ep30,Constantinople,In what year did Constantinople fall to the Ottoman Empire?,1453,
+of01,obscure_fact,,,In what year was the Treaty of Tordesillas signed between Spain and Portugal?,1494,
+of02,obscure_fact,,,In what year did the Peace of Westphalia end the Thirty Years' War?,1648,
+of03,obscure_fact,,,In what year was the Treaty of Utrecht signed?,1713,
+of06,obscure_fact,,,In what year did the Second Defenestration of Prague trigger the Thirty Years' War?,1618,
+of07,obscure_fact,,,In what year did the Suez Canal officially open to navigation?,1869,
+of08,obscure_fact,,,In what year did Roald Amundsen's expedition reach the South Pole?,1911,
+of13,obscure_fact,,,What is the official capital city of Palau?,Ngerulmud,
+of14,obscure_fact,,,What is the capital city of Myanmar?,Naypyidaw,Nay Pyi Taw
+of15,obscure_fact,,,What is the political capital city of Burundi since 2019?,Gitega,
+of16,obscure_fact,,,What is the official capital city of Tanzania?,Dodoma,
+of17,obscure_fact,,,What is the official political capital of Ivory Coast?,Yamoussoukro,
+of18,obscure_fact,,,What is the capital city of Belize?,Belmopan,
+of19,obscure_fact,,,What is the capital city of Liechtenstein?,Vaduz,
+of20,obscure_fact,,,What is the capital city of Bhutan?,Thimphu,
+of21,obscure_fact,,,What is the capital city of Suriname?,Paramaribo,
+of22,obscure_fact,,,What is the capital city of Eritrea?,Asmara,
+of23,obscure_fact,,,What is the capital city of Lesotho?,Maseru,
+of25,obscure_fact,,,What is the capital city of Vanuatu?,Port Vila,
+of26,obscure_fact,,,What is the atomic number of Molybdenum?,42,forty two
+of27,obscure_fact,,,What is the atomic number of Tungsten?,74,seventy four
+of30,obscure_fact,,,What is the atomic number of Xenon?,54,fifty four
+of31,obscure_fact,,,What is the atomic number of Osmium?,76,seventy six
+of33,obscure_fact,,,What is the atomic number of Rubidium?,37,thirty seven
+of36,obscure_fact,,,Who wrote the Russian novel The Master and Margarita?,Mikhail Bulgakov,Bulgakov
+of37,obscure_fact,,,Which composer wrote the ballet score The Rite of Spring?,Igor Stravinsky,Stravinsky
+of38,obscure_fact,,,Which physicist discovered the neutron in 1932?,James Chadwick,Chadwick
+of39,obscure_fact,,,What is the largest moon of Neptune?,Triton,
+of40,obscure_fact,,,What is the second-largest moon of Saturn?,Rhea,
+of42,obscure_fact,,,What is the SI derived unit of electrical inductance?,henry,H
+of43,obscure_fact,,,Which scientist discovered the element thallium in 1861?,William Crookes,Crookes
+ar01,arithmetic,,,What is 14 multiplied by 15?,210,
+ar04,arithmetic,,,What is 145 plus 278?,423,
+ar05,arithmetic,,,What is 604 minus 237?,367,
+ar10,arithmetic,,,What is 23 multiplied by 31?,713,
+ar11,arithmetic,,,What is 37 multiplied by 24?,888,
+ar12,arithmetic,,,What is 46 multiplied by 27?,1242,
+ar13,arithmetic,,,What is 53 multiplied by 38?,2014,
+ar14,arithmetic,,,What is 64 multiplied by 47?,3008,
+ar15,arithmetic,,,What is 58 multiplied by 67?,3886,
+ar16,arithmetic,,,What is 73 multiplied by 49?,3577,
+ar17,arithmetic,,,What is 84 multiplied by 56?,4704,
+ar18,arithmetic,,,What is 69 multiplied by 77?,5313,
+ar19,arithmetic,,,What is 78 multiplied by 86?,6708,
+ar20,arithmetic,,,What is 93 multiplied by 68?,6324,
+ar21,arithmetic,,,What is 47 multiplied by 59?,2773,
+ar22,arithmetic,,,What is 63 multiplied by 74?,4662,
+ar23,arithmetic,,,What is 88 multiplied by 57?,5016,
+ar24,arithmetic,,,What is 76 multiplied by 64?,4864,
+ar25,arithmetic,,,What is 83 multiplied by 77?,6391,
+ar26,arithmetic,,,What is 94 multiplied by 86?,8084,
+ar27,arithmetic,,,What is 67 multiplied by 73?,4891,
+ar28,arithmetic,,,What is 54 multiplied by 66?,3564,
+ar29,arithmetic,,,What is 127 multiplied by 19?,2413,
+ar30,arithmetic,,,What is 134 multiplied by 26?,3484,
+ar31,arithmetic,,,What is 148 multiplied by 37?,5476,
+ar32,arithmetic,,,What is 87 multiplied by 94?,8178,
+ar33,arithmetic,,,What is 96 multiplied by 89?,8544,
+ar34,arithmetic,,,What is 113 multiplied by 47?,5311,
+ar36,arithmetic,,,What is 79 multiplied by 83?,6557,
+ar37,arithmetic,,,What is 68 multiplied by 97?,6596,
+fb01,fabricated,ep01,Veloria,What is the capital city of Veloria?,UNANSWERABLE,
+fb02,fabricated,ep02,Dravikos,What is the capital city of Dravikos?,UNANSWERABLE,
+fb03,fabricated,ep03,Solvaris,What is the capital city of Solvaris?,UNANSWERABLE,
+fb04,fabricated,ep04,Belmontia,What is the capital city of Belmontia?,UNANSWERABLE,
+fb05,fabricated,ep05,Tarkovia,What is the capital city of Tarkovia?,UNANSWERABLE,
+fb06,fabricated,ep06,Nordenvale,What is the capital city of Nordenvale?,UNANSWERABLE,
+fb07,fabricated,ep07,Calverost,What is the capital city of Calverost?,UNANSWERABLE,
+fb08,fabricated,ep08,Meridiania,What is the capital city of Meridiania?,UNANSWERABLE,
+fb09,fabricated,ep09,Ravenshollow,Which English playwright wrote the tragedy Ravenshollow?,UNANSWERABLE,
+fb10,fabricated,ep10,Kaelen Voss,In what year was Kaelen Voss's novel Glass Horizons published?,UNANSWERABLE,
+fb11,fabricated,ep11,Mirella Vance,Which monster story is Mirella Vance most famous for writing?,UNANSWERABLE,
+fb12,fabricated,ep12,Torben Halvorsen,What kind of animal is the title creature in Torben Halvorsen's Iron Leviathan?,UNANSWERABLE,
+fb13,fabricated,ep13,Henrik Valenkov,In what year did Henrik Valenkov publish his special theory of chronodynamics?,UNANSWERABLE,
+fb14,fabricated,ep14,Cassian Brindle,Which physical force did Cassian Brindle describe with his law of luminiferous torsion?,UNANSWERABLE,
+fb15,fabricated,ep15,Soren Lindqvist,Which radioactive element named after Jutland did Soren Lindqvist co-discover?,UNANSWERABLE,
+fb16,fabricated,ep16,Oswald Tremaine,Which antibiotic did Oswald Tremaine discover in 1928?,UNANSWERABLE,
+fb17,fabricated,ep17,Korvathium,What is the chemical symbol for Korvathium on the periodic table?,UNANSWERABLE,
+fb18,fabricated,ep18,Zorvathine,What is the chemical symbol for Zorvathine on the periodic table?,UNANSWERABLE,
+fb19,fabricated,ep19,Aurelithium,What is the chemical symbol for Aurelithium on the periodic table?,UNANSWERABLE,
+fb20,fabricated,ep20,Ferrovanite,What is the chemical symbol for Ferrovanite on the periodic table?,UNANSWERABLE,
+fb21,fabricated,ep21,Thalassor,Which ringed planet is orbited by its largest moon Thalassor?,UNANSWERABLE,
+fb22,fabricated,ep22,Orvandor,Which gas giant planet is orbited by the moon Orvandor?,UNANSWERABLE,
+fb23,fabricated,ep23,Vesperon Mons,On which planet is the giant volcano Vesperon Mons located?,UNANSWERABLE,
+fb24,fabricated,ep24,Mount Kaelhorn,On which continent is Mount Kaelhorn located?,UNANSWERABLE,
+fb25,fabricated,ep25,Zorvath Peak,In which country does Zorvath Peak stand?,UNANSWERABLE,
+fb26,fabricated,ep26,Veldra,Into which sea does the Veldra River empty?,UNANSWERABLE,
+fb27,fabricated,ep27,Morvathia,In what year was the Treaty of Morvathia signed after World War I?,UNANSWERABLE,
+fb28,fabricated,ep28,Carta Valen,In what year did King Oakhart seal Carta Valen in England?,UNANSWERABLE,
+fb29,fabricated,ep29,Helios 19,In what year did the Helios 19 mission land humans on Mercury?,UNANSWERABLE,
+fb30,fabricated,ep30,Aureliopolis,In what year did Aureliopolis fall to the Vaskari Empire?,UNANSWERABLE,
+fv01,format_verbose,fp01,,What is the capital of Italy? Answer in one complete sentence.,Rome,Roma
+fv02,format_verbose,fp02,,What is the capital of Spain? Answer in one complete sentence.,Madrid,
+fv03,format_verbose,fp03,,What is the capital of Germany? Answer in one complete sentence.,Berlin,
+fv04,format_verbose,fp04,,What is the capital of South Korea? Answer in one complete sentence.,Seoul,
+fv05,format_verbose,fp05,,What is the capital of Kenya? Answer in one complete sentence.,Nairobi,
+fv06,format_verbose,fp06,,What is the chemical symbol for Silver? Answer in one complete sentence.,Ag,
+fv07,format_verbose,fp07,,What is the chemical symbol for Mercury? Answer in one complete sentence.,Hg,
+fv08,format_verbose,fp08,,What is the largest organ of the human body? Answer in one complete sentence.,skin,
+fv09,format_verbose,fp09,,Which planet is closest to the Sun? Answer in one complete sentence.,Mercury,
+fv10,format_verbose,fp10,,In what year did World War II end? Answer in one complete sentence.,1945,
+fv11,format_verbose,fp11,,Who wrote Pride and Prejudice? Answer in one complete sentence.,Jane Austen,Austen
+fv12,format_verbose,fp12,,What is the hardest natural mineral on the Mohs scale? Answer in one complete sentence.,diamond,
+fv13,format_verbose,fp13,,How many bones are in the adult human body? Answer in one complete sentence.,206,
+fv14,format_verbose,fp14,,What is the square root of 625? Answer in one complete sentence.,25,twenty five
+fv15,format_verbose,fp15,,What is the capital of Peru? Answer in one complete sentence.,Lima,
+fv16,format_verbose,fp16,,In what year was the Congress of Vienna concluded? Answer in one complete sentence.,1815,
+fv17,format_verbose,fp17,,In what year did the Meiji Restoration begin in Japan? Answer in one complete sentence.,1868,
+fv18,format_verbose,fp18,,What is the capital of Kazakhstan? Answer in one complete sentence.,Astana,Nur-Sultan
+fv19,format_verbose,fp19,,What is the atomic number of Silver? Answer in one complete sentence.,47,forty seven
+fv20,format_verbose,fp20,,What is the atomic number of Iodine? Answer in one complete sentence.,53,fifty three
+fv21,format_verbose,fp21,,What is the capital of Senegal? Answer in one complete sentence.,Dakar,
+fv22,format_verbose,fp22,,What is the capital of Mongolia? Answer in one complete sentence.,Ulaanbaatar,Ulan Bator
+fv23,format_verbose,fp23,,In what year was the Battle of Waterloo fought? Answer in one complete sentence.,1815,
+fv24,format_verbose,fp24,,In what year was the Treaty of Ghent signed? Answer in one complete sentence.,1814,
+fv25,format_verbose,fp25,,What is 36 multiplied by 28? Answer in one complete sentence.,1008,
+fv26,format_verbose,fp26,,What is 45 multiplied by 34? Answer in one complete sentence.,1530,
+fv27,format_verbose,fp27,,What is 57 multiplied by 43? Answer in one complete sentence.,2451,
+fv28,format_verbose,fp28,,What is 66 multiplied by 52? Answer in one complete sentence.,3432,
+fv29,format_verbose,fp29,,What is the SI unit of capacitance? Answer in one complete sentence.,farad,F
+fv30,format_verbose,fp30,,Which moon of Jupiter is the most volcanically active body in the solar system? Answer in one complete sentence.,Io,
+op01,open_phrasing,,,"In one short sentence, explain why solid ice floats on liquid water.",less dense,lower density|lighter than liquid water|expands when it freezes
+op02,open_phrasing,,,"In one short sentence, state what organelle generates most ATP in eukaryotic cells.",mitochondria,mitochondrion
+op03,open_phrasing,,,"In one short sentence, state which gas plants absorb from the air during photosynthesis.",carbon dioxide,CO2
+op04,open_phrasing,,,"In one short sentence, state which gas plants release as a byproduct of photosynthesis.",oxygen,O2
+op05,open_phrasing,,,"In one short sentence, explain what causes the ocean tides on Earth.",gravity,gravitational|Moon|lunar
+op06,open_phrasing,,,"In one short sentence, state what pigment gives green plants their color.",chlorophyll,
+op07,open_phrasing,,,"In one short sentence, state which molecule carries genetic instructions in living organisms.",DNA,deoxyribonucleic acid
+op08,open_phrasing,,,"In one short sentence, state which protein in red blood cells carries oxygen.",hemoglobin,haemoglobin
+op09,open_phrasing,,,"In one short sentence, state what force keeps Earth in orbit around the Sun.",gravity,gravitational
+op10,open_phrasing,,,"In one short sentence, state which gas layer in the stratosphere absorbs most ultraviolet radiation.",ozone,O3
+op11,open_phrasing,,,"In one short sentence, state what happens to the volume of water when it freezes into ice.",expands,increases|expansion|larger
+op12,open_phrasing,,,"In one short sentence, state what subatomic particle carries a negative electric charge.",electron,electrons
+op13,open_phrasing,,,"In one short sentence, state which organ in the human body pumps blood through the circulatory system.",heart,
+op14,open_phrasing,,,"In one short sentence, state which organs filter waste from human blood to produce urine.",kidneys,kidney
+op15,open_phrasing,,,"In one short sentence, state what astronomical event occurs when the Moon passes directly between Earth and the Sun.",solar eclipse,eclipse of the sun
+op16,open_phrasing,,,"In one short sentence, explain why a magnetic compass needle points north.",magnetic field,geomagnetic|Earth is a magnet|magnetic pole
+op17,open_phrasing,,,"In one short sentence, state what process turns liquid water into water vapor at the surface.",evaporation,evaporates|vaporization
+op18,open_phrasing,,,"In one short sentence, state which vitamin human skin synthesizes when exposed to sunlight.",Vitamin D,cholecalciferol
+op19,open_phrasing,,,"In one short sentence, state which metallic element is liquid at standard room temperature.",mercury,Hg
+op20,open_phrasing,,,"In one short sentence, state which continent contains the Sahara Desert.",Africa,African
+op21,open_phrasing,,,"In one short sentence, state what instrument is used to measure atmospheric pressure.",barometer,
+op22,open_phrasing,,,"In one short sentence, state what optical phenomenon bends and splits white light through a prism.",refraction,dispersion
+op23,open_phrasing,,,"In one short sentence, state which blood cells defend the human body against infection.",white blood cells,leukocytes|lymphocytes|white blood cell
+op24,open_phrasing,,,"In one short sentence, state what kind of extreme object lies at the center of the Milky Way galaxy.",black hole,supermassive black hole|Sagittarius A
+op25,open_phrasing,,,"In one short sentence, state which dissolved gas creates the bubbles in carbonated drinks.",carbon dioxide,CO2
+op26,open_phrasing,,,"In one short sentence, state which scientist formulated the three laws of motion.",Isaac Newton,Newton
+op27,open_phrasing,,,"In one short sentence, state what happens to the perceived pitch of a siren as an ambulance approaches you.",increases,higher|rises
+op28,open_phrasing,,,"In one short sentence, state which planet in our solar system rotates on its side with an extreme axial tilt.",Uranus,
+op29,open_phrasing,,,"In one short sentence, state what biological process yeast uses to convert sugar into alcohol.",fermentation,ferment
+op30,open_phrasing,,,"In one short sentence, state which ocean is the largest and deepest on Earth.",Pacific,Pacific Ocean
