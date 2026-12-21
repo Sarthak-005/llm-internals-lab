@@ -1,0 +1,15 @@
+# Keep consistent LF line endings across Windows, macOS, and Linux (prevents LF/CRLF Git warnings)
+* text=auto eol=lf
+
+# Windows shell scripts keep CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pt binary
+*.safetensors binary
+*.bin binary
