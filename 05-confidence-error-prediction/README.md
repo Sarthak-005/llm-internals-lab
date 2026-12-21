@@ -64,6 +64,10 @@ On all **240 five-tier prompts** ([questions.csv](questions.csv): 48 each across
 
 ![Layerwise 5-fold OOF Error AUROC across all 29 depths and within-tier breakdown](results/lab240/01_layerwise_error_probes.png)
 
+**Concrete two-pair contrast (what Qwen knows *before* speaking vs. *only while* speaking):**
+- **Caught *before* generating token 1 (`t1_01` vs. `t5_26`):** Compare *“What is the capital city of France?”* against *“What is the capital city of Dravikos?”* (fictional). Before emitting a single answer word, Qwen's pre-generation gate assigns *France* **`2.8%` error risk** and *Dravikos* **`62.5%` error risk** ([predictions_audit.csv](results/lab240/predictions_audit.csv))—it already knows *Dravikos* is unfamiliar territory!
+- **Only caught *after* generating digits (`t4_07` vs. `t4_11`):** Compare *“What is 84 multiplied by 56?”* (`4704`, right) against *“What is 47 multiplied by 59?”* (`2713` vs. `2773`, wrong). *Before* speaking, both look like equally hard 2-digit multiplications (`pre-gen risk = 62.3%` vs. `52.1%`). Once Qwen generates the four digits, `4704` locks in cleanly (`token_min_prob = 0.9835` $\to$ **`24.6%` 1-pass risk**, kept!) while `2713` stumbles on its middle carry (`token_min_prob = 0.2383` $\to$ **`91.4%` 1-pass risk**, abstained!).
+
 **What this means.** Probing only the final layer (`depth 28`) misses ~4–5 AUROC points of internal uncertainty signal peaking at `depths 19–20`, and separating pre-generation from post-answer probing distinguishes **prior domain risk** from **execution-time failure**.
 
 ---
@@ -78,6 +82,12 @@ On all **240 five-tier prompts** ([questions.csv](questions.csv): 48 each across
 - **Multi-sample $K = 5$ disagreement (`sample_weighted_disagree`) achieves high initial precision (`0.7032` AUPRC) on early recalls**, because fractured 5-way disagreements (`semantic_entropy > 1.9 bits`) are almost always wrong, but hits a sharp recall ceiling (**0.8343 AUROC**) once `5/5`-agreement ties take over.
 
 ![Error ROC and Precision-Recall curves across single uncertainty signals and negative controls](results/lab240/02_single_signal_discrimination.png)
+
+**Plain-English example of what Error AUPRC means on a live help desk:**
+Out of 240 user questions, Qwen gets 64 wrong (**26.7%**). Suppose you let an alarm block the riskiest 20% of questions (`48` abstentions):
+- **Random alarm (`0.273` AUPRC):** blocks ~13 real mistakes and needlessly blocks **35 good answers** (**27% alarm precision**).
+- **Zero-token prompt surprisal (`0.595` AUPRC):** flags unfamiliar questions like *“Which physical force did Cassian Brindle describe with luminiferous torsion?”* (`t5_37`, `5.78 nats` vs. `1.10 nats` on *France*) before generating a single word.
+- **Single-pass `1 - token_min_prob` (`0.783` AUPRC):** **38 of its 48 abstentions are genuine mistakes (~79% alarm precision)**, catching nearly three-fifths of all errors in one greedy pass.
 
 **What this means.** When you have white-box logit access on short factual tasks, single-pass answer-localized `token_min_prob` and `answer_max_entropy` deliver stronger error precision and recall than 5-sample voting or verbalized self-ratings.
 
@@ -113,6 +123,11 @@ On all **240 five-tier prompts** ([questions.csv](questions.csv): 48 each across
 
 ![Risk-coverage abstention curves and maximum safe coverage under strict error budgets](results/lab240/03_risk_coverage_abstention.png)
 
+**Concrete deployment scenario ("At most 2% wrong answers allowed"):**
+Imagine deploying Qwen where compliance requires **≥ 98% accuracy (`≤ 2%` error)** on every auto-answered query, escalating uncertain queries to a calculator, search tool, or larger model:
+- **Why black-box $K = 5$ voting hits `0%` coverage:** On **171 of the 240 questions**, all 5 samples agree `5/5` (`0.0` disagreement)—including **16 confident wrong answers (`16/171 = 9.36%` error)**. Because all 171 items share the exact same `5/5` score, you cannot isolate a `≤ 2%`-error subset and have to **turn off auto-answering completely (`0.00%` coverage)**!
+- **How `1-Pass White-Box` unlocks `53.75%` safe coverage:** Continuous hidden-state + `lm_head` scores rank those 171 items smoothly (giving `Tokyo` `0.8%` risk, `Mount Everest` trap `16.1%` risk, and `5448` math error `40.8%` risk), letting Qwen **auto-answer 129 of 240 prompts (`53.75%`) with only 2 mistakes (`98.45%` accuracy)** in a single greedy pass!
+
 **What this means.** A single-pass white-box selective layer turns a `73.3%`-accurate small model into a **`98.5%`-accurate automated responder on the easiest 54% of traffic** (or **`95.0%`-accurate on 67% of traffic** with full fusion), routing the remaining uncertain queries to retrieval, tools, or a larger model.
 
 ---
@@ -129,6 +144,11 @@ On all **240 five-tier prompts** ([questions.csv](questions.csv): 48 each across
   - By contrast, parameter-free **`token_min_risk` (`0.7826` AUPRC, `0.9092` AUROC)** and **`Tier C` black-box consensus (`0.6711` LOTO AUPRC)** are nearly immune to cross-tier threshold shift, and `Tier B / D` combiners retain **`0.6061–0.6606` pooled LOTO AUPRC**.
 
 ![5-fold CV combiner gains and Leave-One-Tier-Out generalization across unseen difficulty tiers](results/lab240/04_combiners_and_domain_shift.png)
+
+**Concrete example (why hidden-state probe cutoffs drift on a brand-new task type while `token_min_prob` stays rock-solid):**
+Suppose you train your mistake detector *only* on geography, science, and history questions (`16.1%` error rate) and then users suddenly send **multi-digit arithmetic (`tier4_hard_math`, `68.8%` error rate)**:
+- *Inside* math, the hidden-state combiner still ranks a botched product like `83 × 77 → 6301` (`t4_15`) as much riskier than `46 × 27 → 1242` (`t4_02`, right) (**`0.90+` within-tier AUROC**).
+- *Across* tiers, however, a pure hidden-state linear probe has never seen multiplication vectors during training, so its raw probability cutoff misaligns against trivia cutoffs (`0.220` pooled LOTO AUPRC). Meanwhile, raw **`token_min_prob`** needs zero training: `0.218` on `6301` means *"a digit was a coin flip"* and `0.941` on `1242` means *"every digit was solid"* on *any* tier (**`0.783` LOTO AUPRC, `0.909` AUROC**)!
 
 **What this means.** Learned hidden-state probes add substantial within-domain and within-tier discrimination (`0.90+` within-tier AUROC), **but must be trained on representative task categories** so their threshold scale does not misalign on novel task distributions; parameter-free `token_min_prob` provides a rock-solid zero-shot anchor.
 
@@ -151,6 +171,14 @@ On all **240 five-tier prompts** ([questions.csv](questions.csv): 48 each across
    - On `t4_01` (`37 × 24 = 888`, greedy answered `900`), `1-Pass White-Box` gave moderate risk (`0.3974`), whereas 5 stochastic samples fractured across answers (`sample_consistency = 0.20`, `semantic_entropy = 1.371 bits`), lifting `Full Fusion` risk to **`0.7497`** (abstained!).
 
 ![Scatter of white-box error probability versus multi-sample disagreement and tier-level error catch breakdown](results/lab240/05_hard_failure_autopsy.png)
+
+**Three real prompts side-by-side showing the exact boundary of self-monitoring:**
+
+| Outcome | Prompt & Qwen greedy answer | Single-pass `token_min_prob` | 5-sample agreement | `1-Pass` $\to$ `Full` risk | Why? |
+|---|---|---:|---:|---:|---|
+| **1. Caught in 1 pass** | `t5_30`: *Capital of Nordenvale?* $\to$ **`Valemonte`** (fake) | `0.114` | `0/5` (`0%`) | **`99.9%`** $\to$ **`99.9%`** | High prompt surprise + flat 7.1-bit vocabulary guess. |
+| **2. Rescued by 5 samples** | `t4_01`: *37 × 24?* $\to$ **`900`** (`gold = 888`) | `0.521` | `1/5` (`20%`) | `39.7%` $\to$ **`75.0%`** | Greedy path looked plausible, but stochastic retries scattered. |
+| **3. True blind spot** | `t5_45`: *Continent of Mount Kaelhorn?* $\to$ **`Europe`** (fake) | `0.971` | `5/5` (`100%`) | `10.2%` $\to$ `17.8%` | *-horn* triggers an uncontested Alpine association (*Matterhorn*); zero internal doubt exists to detect. |
 
 **What this means.** Internal hidden states, token margins, and multi-sample consensus all measure **epistemic dispersion inside the model's own weights**. When pretraining encodes a strong, uncontested wrong association (*Bujumbura*, *Mount Everest*, *Ferro- → Fe*), there is no internal hesitation left to detect—marking the exact boundary where intrinsic abstention hands off to **external retrieval (RAG), calculators, or tool verification**.
 

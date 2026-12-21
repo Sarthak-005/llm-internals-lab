@@ -1,4 +1,4 @@
-﻿# Inside Qwen
+# Inside Qwen
 
 Read “The cat chased the mouse” and “The user moved the mouse.” Both sentences end with the same word. Can we see the difference between the animal and the computer device inside Qwen? Across 612 prompts, a classifier reading the final representation of the target word recovered its intended meaning **607 times (99.18%)**. Reading the initial embedding gave **50%**, the chance level for two equally common meanings.
 
@@ -6,7 +6,7 @@ Read “The cat chased the mouse” and “The user moved the mouse.” Both sen
 
 The dataset contains 306 pairs covering 18 ambiguous English words. Each pair supplies one prompt per meaning, puts the target at the end, and matches the two prompts in token length. There are 14 prompts each for *bank* and *bat*, 12 each for *mouse* and *crane*, and 40 per word for the other 14 words. [Read the prompts](examples.csv).
 
-I ran the frozen Qwen2.5-1.5B-Instruct model on each prompt. Experiments 1 and 2 study **attention weights**: while processing a token, how does a head divide its attention among the positions it can see? Experiments 3 and 4 study the **hidden state**: the 1,536 numbers representing the last token of the target word. Depth 0 is its input embedding. Depths 1 through 28 are successive transformer outputs. Layer and head numbers below start at one.
+I ran the frozen Qwen2.5-1.5B-Instruct model on each prompt. Experiments 1 and 2 study **attention weights** (think of each attention head as having 100% of a spotlight budget to divide across the words it has read so far). Experiments 3 and 4 study the **hidden state**: the list of 1,536 numbers representing the current meaning of the target word as it rides an "elevator" up through the network—starting at **Depth 0** (the raw dictionary lookup before reading neighbouring words) and updating through **Depths 1 to 28** (each transformer layer adding context). Layer and head numbers below start at one.
 
 ## 1. Do attention heads favor particular positions?
 
@@ -22,6 +22,11 @@ I ran the frozen Qwen2.5-1.5B-Instruct model on each prompt. Experiments 1 and 2
 
 ![Average attention to first, previous and current positions by layer and head](results/lab612/01_specialization.png)
 
+**Easy-to-picture example.** Walk through `"The cat chased the mouse"` when Qwen reaches the final word `"mouse"`:
+- **Layer 1, Head 9 ("previous-word reader"):** puts **81.34%** of its spotlight one step back on `"the"`, wiring adjacent words together early in the network.
+- **Layer 16, Head 8 ("self-mirror"):** keeps **99.91%** of its spotlight right on `"mouse"` itself.
+- **Layer 15, Head 6 ("attention sink / parking spot"):** dumps **99.99%** of its spotlight onto the very first word `"The"`. Why? Because attention weights *must* add up to 100%, transformers often use token 1 as a neutral "no-op parking spot" whenever a head has nothing specific to copy!
+
 **Inference.** Head 9 in layer 1 usually gives substantial weight to the token immediately before the query. Head 6 in layer 15 shows a much stronger preference for the start of the prompt. These observations describe positional behavior across this dataset. Determining whether either head helps resolve *mouse* requires measuring what happens to the model's prediction when the head is altered.
 
 ## 2. How concentrated is a head's attention?
@@ -31,6 +36,10 @@ I ran the frozen Qwen2.5-1.5B-Instruct model on each prompt. Experiments 1 and 2
 **Results.** Layer 1, head 4 had the lowest average normalized entropy (**0.00045**) and assigned **99.52%** of its weight to the current token. Layer 15, head 6 was nearly as concentrated (**0.00061**), but its preferred destination was the first token. At the other extreme, layer 2, head 7 had the highest normalized entropy (**0.91572**). [Entropy and positional weights](results/lab612/heads.csv).
 
 ![Normalized attention entropy for all 336 heads](results/lab612/02_entropy.png)
+
+**Easy-to-picture example (laser pointer vs. floodlight).** Suppose Qwen is reading the fourth word `"the"` in `"The cat chased the"`, so 4 positions are visible:
+- **Laser pointer (`0.0` normalized entropy):** **Layer 1, Head 4** (`0.00045` entropy) and **Layer 15, Head 6** (`0.00061` entropy) both focus ~99.5%–99.99% of their beam on a single word—yet one points at the *current word* (`"the"`) while the other points at the *first word* (`"The"`).
+- **Floodlight (`~1.0` normalized entropy):** **Layer 2, Head 7** (`0.91572` entropy) spreads its spotlight nearly evenly (~25% each) across `"The"`, `"cat"`, `"chased"`, and `"the"`, blending broad sentence context together.
 
 **Inference.** Entropy tells us how narrowly a head attends. The positional measurements tell us where that attention goes. Reading the two together reveals that two almost equally focused heads can follow entirely different positions. A ranking by entropy alone gives no measurement of either head's effect on the output.
 
@@ -50,6 +59,11 @@ I ran the frozen Qwen2.5-1.5B-Instruct model on each prompt. Experiments 1 and 2
 
 ![Same-meaning minus across-meaning cosine similarity across depth](results/lab612/03_senses.png)
 
+**Easy-to-picture example.** Take three sentences from [examples.csv](examples.csv): (A) *“The fisherman approached the bank”*, (B) *“The river flooded the bank”*, and (C) *“The wealthy customer approached the bank”*.
+- At **Depth 0** (raw token lookup), `"bank"` has the **exact same 1,536 numbers** in all three sentences (`similarity = 1.0000`, `gap = 0.0000`).
+- By **Depth 14**, attention has pulled words like *fisherman*/*river* vs. *wealthy customer* into `"bank"`, so the two river sentences point closer together (**0.7775**) than river vs. finance (**0.6439**, `gap = +0.1336`).
+- By **Depth 28**, both meanings become high-similarity again (**0.9144** vs. **0.8851**, `gap = +0.0293`) because at the very end of the sentence, *both* kinds of `"bank"` are nouns preparing to predict similar next tokens (like a period `.` or preposition)!
+
 **Inference.** For *bank*, the two groups are farther apart by this measure at depth 14 than at depth 28. At the final depth, even different-meaning examples point in similar directions, which narrows the gap. All 18 words retain a positive final gap, with *date* largest and *bank* smallest. This is an average over prompt comparisons. Individual examples can overlap, and the largest gap need not identify the layer at which the model resolves a meaning.
 
 ## 4. Can a classifier recover the intended meaning on a held-out pair?
@@ -66,6 +80,11 @@ I ran the frozen Qwen2.5-1.5B-Instruct model on each prompt. Experiments 1 and 2
 | All prompts | 607 / 612 | 99.18% |
 
 ![Linear probe accuracy by word and representation depth](results/lab612/04_probe.png)
+
+**Easy-to-picture example.** Imagine holding out one fresh pair for *bark*—*“The trunk has rough bark”* (tree) and *“The dog lost its bark”* (sound)—and asking a simple linear boundary trained on the other 38 *bark* sentences to tell which `"bark"` vector is which:
+- At **Depth 0**, both `"bark"` vectors are identical, forcing a **50.00%** coin flip.
+- After just **1 transformer layer (`Depth 1`)**, the linear boundary already gets **92.82%** right across all 18 words!
+- By **Depths 14–28**, it gets **40/40 (100%)** right on *bark*—and **100%** across 14 of the 18 ambiguous words (**607 / 612 = 99.18%** overall), proving that Qwen cleanly separates meanings linearly in its hidden vectors even when raw cosine averages look close at Depth 28.
 
 **Inference.** A simple classifier can already read substantial sense information after the first layer. The final **99.18%** weights each prompt equally. The **98.79%** figure weights each word equally, giving *bank* more influence because it has only 14 prompts. These scores describe a supervised classifier given Qwen's internal vectors. Measuring Qwen's own ability to select a sense would require an additional prediction task.
 

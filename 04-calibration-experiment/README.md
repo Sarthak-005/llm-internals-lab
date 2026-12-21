@@ -72,6 +72,11 @@ On each question, frozen `Qwen/Qwen2.5-1.5B-Instruct` (`float32`, `eval()`, `inf
 
 ![Raw 10-bin reliability diagrams across all six confidence estimators](results/lab240/01_raw_reliability.png)
 
+**Concrete example (why `token_geom_prob` looks `91%` sure on a wrong multiplication while `token_min_prob` catches it).** On `t4_10` (*What is 93 multiplied by 68?*, `gold = 6324`), Qwen answers **`6204`** ([predictions.csv](results/lab240/predictions.csv)):
+- Three of the four digits (`6`, `0`, `4`) are near-certain (`p ≈ 0.96–0.99`), while the wrong hundreds digit (`2` instead of `3`) drops to **`0.7571`**.
+- Taking the geometric average across all 4 digits dilutes that warning sign back up to **`0.9090`** ("91% confident"!), whereas weakest-link **`token_min_prob` reports `0.7571` directly**.
+- Across all 21 prompts where `token_geom_prob` predicted `70%–80%` confidence (like a weather app predicting a "75% chance of sun"), Qwen was actually right on only **7 of 21 (`33.3%`)**.
+
 **What this means.** Raw LLM scores are rankings first and probabilities second: instruction tuning sharpens token distributions toward `1.0`, multi-sample voting collapses to `100%` on shared misconceptions, and verbalized confidence defaults to `100%` nearly four-fifths of the time.
 
 ---
@@ -86,6 +91,11 @@ On each question, frozen `Qwen/Qwen2.5-1.5B-Instruct` (`float32`, `eval()`, `inf
 - **Miscalibration is heavily concentrated in hard reasoning and traps:** On `tier1_easy` and `tier2_medium` (`95.8%–97.9%` accuracy), every estimator looks well-calibrated (`0.02–0.07` ECE) simply because high confidence happens to match near-ceiling accuracy. On `tier4_hard_math`, actual accuracy plunges to **31.25%**, while verbalized confidence *rises* to **90.96%** (`0.5971` ECE) and `token_geom_prob` stays at **79.26%** (`0.4801` ECE).
 
 ![Murphy Brier decomposition and confidence versus accuracy across five difficulty tiers](results/lab240/02_brier_decomposition.png)
+
+**Everyday analogy (three weather forecasters in a city that is sunny `73.3%` of days):**
+1. **The Lazy Forecaster (`base_rate_control`):** predicts *"73.3% chance of sun"* every single day of the year. Over 240 days, it is **perfectly calibrated** (`0.0000` Reliability penalty, `0.0000` ECE)—yet completely useless for deciding whether to carry an umbrella (`0.0000` Resolution, `0.4915` AUROC, `0.1956` Brier).
+2. **The Overconfident Forecaster (`verbalized_conf`):** shouts *"100% sunny!"* on 79% of days—including right through `tier4_hard_math` thunderstorms where sun only happens **31.25%** of the time—ending up with a **worse Brier score (`0.1979`) than the lazy forecaster**!
+3. **The Sharp & Honest Forecaster (`token_min_prob`):** predicts `99%` on clear `tier1_easy` capitals (`1945`, `Tokyo`) and drops to `20%–55%` on stormy multiplications, earning high sharpness (`Resolution = 0.0920`) with almost no dishonesty penalty (`Reliability = 0.0077`, `Brier = 0.1102`).
 
 **What this means.** Evaluating calibration only on easy trivia creates an illusion of well-calibrated LLMs; true miscalibration only reveals itself when task accuracy drops into the `30%–60%` regime.
 
@@ -117,6 +127,11 @@ On each question, frozen `Qwen/Qwen2.5-1.5B-Instruct` (`float32`, `eval()`, `inf
 
 ![White-box lm_head temperature curve, recalibrated reliability diagram, and OOF Adaptive ECE reductions](results/lab240/03_posthoc_recalibration.png)
 
+**Concrete single-question trace (`t4_08`: `69 × 77 = 5313`, Qwen answers `5153` — wrong):**
+- **Raw `token_geom_prob`:** claims **`75.5%` confidence** (in a bin where Qwen is only right **33.3%** of the time).
+- **After `lm_head` temperature scaling ($T^*_{\text{lm}} = 1.54$):** softening the 151,936-word vocabulary softmax cools that score down to **`53.2%`**.
+- **After held-out Platt scaling (`a = 1.17, b = -1.72`):** pulls the probability down to **`34.7%`**—matching Qwen's true ~31%–33% accuracy on 4-digit multiplications without changing a single neural weight!
+
 **What this means.** With ~200 labeled validation examples from the target distribution, a 2-parameter monotonic Platt transform turns noisy LLM confidence scores into honest probabilities (`~2.5%–4.2%` Adaptive ECE) without touching a single model weight.
 
 ---
@@ -131,6 +146,11 @@ On each question, frozen `Qwen/Qwen2.5-1.5B-Instruct` (`float32`, `eval()`, `inf
 - **The quiet winner across shifts:** Uncalibrated **`token_min_prob`** maintained **`0.1173` ECE** on Hard/Trap and **`0.0635` ECE** on Easy/Med with zero fitted parameters.
 
 ![Out-of-domain calibration error under Easy/Med to Hard/Trap difficulty shifts](results/lab240/04_difficulty_shift.png)
+
+**Easy-to-picture example (the elementary-quiz vs. olympiad-exam trap):**
+- Imagine calibrating a student's confidence on an **easy capitals quiz where they score `96.9%` (`93/96`)**: even when they feel *"75% sure"*, they almost always get the answer right—so Platt learns to **boost** `"75%"` up to `"90%+"`!
+- Now hand that exact calibrator a **hard multiplication & trick-question exam (`57.6%` accuracy)**: it takes Qwen's already-overconfident `83.3%` average `token_geom_prob` and **boosts it even higher to `90.7%`**, making calibration *worse* than doing nothing (`0.2565 → 0.3303` ECE)!
+- Reverse it (calibrate on the hard exam, deploy on the easy quiz), and Platt becomes paranoid—downgrading `96.9%`-accurate easy capitals down to `65%–84%` confidence!
 
 **What this means.** Platt scaling and Isotonic regression quietly absorb the **base-rate prior of your calibration split**. If production traffic shifts from easy lookups to multi-step math or adversarial traps, a 2-parameter calibrator fit on easy benchmarks will output dangerously inflated probabilities; intrinsic white-box `token_min_prob` and 1-parameter temperature scaling degrade far more gracefully.
 
@@ -147,6 +167,9 @@ On each question, frozen `Qwen/Qwen2.5-1.5B-Instruct` (`float32`, `eval()`, `inf
 - Meanwhile, `base_rate_control` sits in the bottom-left corner (**`0.0083` Adaptive ECE**, **`0.4915` AUROC**)—perfectly honest on average, zero ability to spot a mistake.
 
 ![Held-out Adaptive ECE versus AUROC before and after Platt recalibration](results/lab240/05_calibration_vs_discrimination.png)
+
+**Concrete example (relabeling 189 identical `"100%"` stickers):**
+On **189 of the 240 prompts**, Qwen's verbalized confidence outputs the exact string **`"100"`**—and **156 of those 189 answers are right (`82.5%`)** while **33 are wrong**. Isotonic/Platt recalibration simply crosses out `"100%"` on all 189 stickers and writes **`"~83%–84%"`** instead. Now the sticker is *completely honest on average* (`Adaptive ECE = 0.033–0.042`), **but all 189 answers still wear the exact same sticker**—so you still cannot tell `Paris` (`t1_01`, right) apart from `6204` (`t4_10`, wrong)! By contrast, calibrated `token_min_prob` gives `Paris` **`99.6%`** and `2713` (`t4_11`, wrong) **`11.4%`**—honest *and* sharp (`0.9046` AUROC).
 
 **What this means.** Any strictly monotonic 1D recalibrator preserves rank order within a fold (and across folds changes AUROC slightly downward due to fold-to-fold parameter variance). **Post-hoc calibration can make any score tell the truth about its own average reliability, but only strong white-box or semantic signals give sharp, actionable per-question probabilities.**
 

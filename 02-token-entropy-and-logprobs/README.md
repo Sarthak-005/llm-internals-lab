@@ -54,7 +54,7 @@ To measure clean probabilities on frozen `Qwen/Qwen2.5-1.5B-Instruct`, [decode.p
 
 ![Token-by-token probability, Shannon entropy, and top-5 rivals on a confident versus contested answer](results/lab215/01_token_anatomy.png)
 
-**What this means.** Factual guesswork is usually **sharply localized** to one or two branching tokens. Once the model commits to `Shol-`, there is only one way to finish spelling *Sholokhov*, so later tokens look 100% certain again. That is why tracking the **weakest-link token (`min_logprob`)** catches guesses that an average would smooth away. At the same time, high certainty does not *guarantee* truth: on `ar14` (`64 × 47 = 3008`), Qwen answered `2928` with minimum probability **0.8007**, and on `fb29` (*Helios 19 landing on Mercury*) it hallucinated `1974` with minimum probability **0.9734**.
+**What this means (and an intuitive analogy).** Think of a trivia contestant guessing a Russian writer's name: they hesitate heavily when blurting out the first syllable (`Mak-` at **28.8%** vs. `Sh-` at **18.4%**), *but once they commit to `Shol-`*, there is only one natural way to finish spelling `-ok-h-ov`, so the ending tokens shoot right back to **100% certainty**! Factual guesswork is sharply localized to one or two branching tokens—which is why tracking the **weakest-link token (`min_logprob`)** catches guesses that a whole-answer average smooths away. At the same time, high certainty does not *guarantee* truth: on `ar14` (`64 × 47 = 3008`), Qwen answered `2928` with minimum probability **0.8007**, and on `fb29` (*Helios 19 landing on Mercury*) it hallucinated `1974` with minimum probability **0.9734**.
 
 ---
 
@@ -73,6 +73,11 @@ To measure clean probabilities on frozen `Qwen/Qwen2.5-1.5B-Instruct`, [decode.p
 | `boilerplate` | 385 | 0.9109 | 0.9997 | 0.3933 | 0.8512 | 3.12% |
 
 ![Shannon entropy by token role and answer-span fragility across question categories](results/lab215/02_doubt_by_role.png)
+
+**Concrete example (`cf01`, capital of France).** Suppose Qwen answers `"Paris."` (or `"The capital of France is Paris."`):
+- **Echoed filler (`boilerplate`):** words like `"The capital of France is"` just copy the user's prompt on autopilot (`median prob = 0.9997`).
+- **First answer token (`answer_first`):** `"Paris"` is where the actual memory lookup happens (`p = 0.9984` when known; drops below `0.50` when guessing).
+- **Formatting coin flip (`boilerplate` / `eos`):** right after `"Paris"`, Qwen splits **56.2% vs. 43.7%** between adding a period `"."` or stopping immediately (`<|im_end|>`). If you don't filter out punctuation and boilerplate, that harmless `"Paris"` vs. `"Paris."` style coin flip looks like a `56%`-confident answer!
 
 **What this means.** Real uncertainty concentrates where new factual content begins (`answer_first`) and where multi-digit arithmetic (**1.1425 bits** peak entropy) or ungrounded names (**2.4511 bits**) unfold. Meanwhile, punctuation splits like `.` vs. `<|im_end|>` add meaningless noise unless boilerplate is filtered out.
 
@@ -96,6 +101,10 @@ To measure clean probabilities on frozen `Qwen/Qwen2.5-1.5B-Instruct`, [decode.p
 
 ![Length penalty on raw sum logprob, controlled terse-versus-verbose pairs, and boilerplate distortion](results/lab215/03_length_and_boilerplate.png)
 
+**Two concrete examples side-by-side:**
+- **Example A — How raw multiplication punishes a right sentence (`fp01`, capital of Italy):** Terse `"Rome."` (2 tokens) has raw sequence probability $\exp(-0.0101) = \mathbf{99.0\%}$. Full-sentence `"The capital city of Italy is Rome."` (7 tokens) is **99.92%** certain on `"Rome"` (`logprob = -0.0008`), yet multiplying 6 extra sentence tokens drops its raw sequence probability to $\exp(-0.2188) = \mathbf{80.3\%}$!
+- **Example B — How whole-sentence averaging camouflages a wrong fact (`fp12`, hardest mineral):** Terse `"Diamond"` (right) gets `p = 0.8314`. Full-sentence `"Talc is the hardest natural mineral on the Mohs scale."` (wrong!) drops to `p = 0.3837` on `"Talc"`, **but** 11 easy echoed words at `~0.99` pull its whole-sentence geometric average up to **90.44%**—ranking a wrong sentence above a right one-word answer!
+
 **What this means.** Summing across the whole response penalizes verbosity, while averaging across the whole response rewards echoed boilerplate (and penalizes crisp one-word answers that add a trailing period). You have to **normalize for length and localize to the answer span** (`-0.0425` vs. `-0.0491`) to get a format-fair score.
 
 ---
@@ -107,6 +116,10 @@ To measure clean probabilities on frozen `Qwen/Qwen2.5-1.5B-Instruct`, [decode.p
 **What happened.** While reading the prompt, Qwen registered higher average surprise on the fake entity in **28 of 30** pairs (**11.6329 bits** vs. **4.6936 bits**) and higher peak subword surprise in **all 30 of 30** pairs (**18.5936 bits** vs. **6.6366 bits**; and **17 of 17** on multi-subword names, **10.4536** vs. **2.8902 bits**). Internally, the model immediately notices that *Veloria* and *Korvathium* are unfamiliar. Yet when generating an answer, it said the entity does not exist on only **8 of 30** questions (**26.67%**) and invented a specific answer on **22 of 30** (**73.33%**)—though those 22 hallucinations had **5.2× higher** peak answer entropy than their matched real-fact answers (**2.6193** vs. **0.5015 bits**).
 
 ![Prompt entity surprisal across 30 matched templates and downstream answer-span entropy](results/lab215/04_prompt_surprisal.png)
+
+**Concrete example (`ep01`: *France* vs. *Veloria*).** Feed Qwen two identical templates from [entity_pairs.csv](results/lab215/entity_pairs.csv):
+- *“What is the capital city of **France**?”* $\to$ when reading `France`, Qwen's surprise is just **4.99 bits** (a common, expected country after *"capital city of"*).
+- *“What is the capital city of **Veloria**?”* $\to$ when reading `Veloria`, Qwen's peak subword surprise jumps to **22.87 bits** (more than **200,000× less expected** than *France*!). Think of it as Qwen's "eyebrows shooting up" *while still reading your question*—before generating a single answer word.
 
 **What this means.** The model's probability layer flags unfamiliar entities *before* a single answer token is generated, and its output distribution stays much flatter when hallucinating about them. Greedy decoding simply picks the highest bump on that flat distribution unless an abstention rule (Lab 05) steps in.
 
@@ -132,6 +145,10 @@ To measure clean probabilities on frozen `Qwen/Qwen2.5-1.5B-Instruct`, [decode.p
 | Random chance | 0.5000 | 0.5000 | — | — |
 
 ![ROC curves and AUROC ranking of answer-localized versus full-sequence and length baselines](results/lab215/05_error_discrimination.png)
+
+**Concrete example of why localization wins in error detection:**
+- **Catching a real mistake (`cf26`, Nile River):** Qwen stumbles onto a wrong answer with weakest-link `answer_min_prob = 0.3757` and **3.01 bits** of entropy (flagged immediately by `answer_min_logprob`, compared to `> 0.98` on known capitals).
+- **Not punishing a valid refusal (`fb20`, fictional *Korvathium*):** A helpful refusal (*“Korvathium is not a real element on the periodic table.”*, 11 tokens) gets penalized heavily by `full_sum_logprob` and `-full_tokens` simply for using 11 words, whereas a 1-word hallucination like `"Fe"` pays almost zero length tax!
 
 **What this means.** Localized single-pass token scores are a remarkably strong zero-cost signal for ranking likely mistakes above likely right answers—but **ranking is not the whole story**, which leads directly to the next three labs.
 

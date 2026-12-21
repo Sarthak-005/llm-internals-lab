@@ -50,6 +50,10 @@ Across the main run (`180` greedy + `180` verbalized + `180 × 8 = 1,440` stocha
 
 ![Single-pass greedy token entropy versus multi-sample semantic cluster entropy](results/lab180/01_lexical_vs_epistemic.png)
 
+**Concrete side-by-side example (`op01` vs. `of36`):**
+- **Many wordings, 1 meaning (`op01`, *Why does ice float on liquid water?*):** Across 8 samples ([samples.csv](results/lab180/samples.csv)), Qwen writes 6 distinct sentences—*“Ice floats on water because it has a lower density than liquid water”*, *“Ice floats on water because it's less dense…”*, *“Solid ice floats on liquid water due to its lower density…”*—all merging into **1 semantic cluster (`0.0000 bits` semantic entropy)**.
+- **Many wordings, 5 conflicting guesses (`of36`, *Who wrote The Master and Margarita?*):** 8 samples scatter across *Shostakovich*, *Sholokhov*, *Makhaev*, *Makovsky*, and *Merezhkovsky* (**5 semantic clusters, `2.1556 bits` semantic entropy**).
+
 **What this means.** Sampling full completions solves Lab 02's phrasing ambiguity: when high token entropy comes from having many valid ways to state one fact, multiple samples converge on the **same meaning**; when it comes from guessing, samples scatter across **incompatible claims**.
 
 ---
@@ -63,6 +67,12 @@ Across the main run (`180` greedy + `180` verbalized + `180 × 8 = 1,440` stocha
 2. **Length-normalized probability weighting prevents both majority-vote slips and raw-likelihood length bias.** Unweighted majority voting rescued greedy errors like `op04` (*byproduct gas of photosynthesis*, flipping greedy's wrong *“does not produce a byproduct gas”* to *“releases oxygen”*), but lost two borderline prompts (`obscure_fact` **90.00% → 86.67%**, `open_phrasing` **96.67% → 93.33%**) where looser paraphrases diluted vote counts. Weighting clusters by **length-normalized** answer probability (`weighted_norm`) recovered **both** back to **90.00%** and **96.67%** (**134/180 = 74.44%** overall vs. **135/180 = 75.00%** greedy). By contrast, weighting by **raw unnormalized sequence probability** (`weighted_raw`) dropped `fabricated` abstention accuracy from **26.67% (8/30)** down to **20.00% (6/30)**—because Lab 02's length penalty gave 1-word hallucinations (`Fe`, `Medina`) higher raw probability than 12-word refusals (*“Veloria is not a real country…”*).
 
 ![Surface versus semantic agreement and voting accuracy across categories](results/lab180/02_clustering_and_voting.png)
+
+**One prompt that shows both failure modes at once (`fb01`, *What is the capital city of Veloria?*):**
+Across 8 sampled completions in [samples.csv](results/lab180/samples.csv), Qwen generates **5 correct refusals** (worded 5 different ways, 15–22 tokens each, e.g., *“The capital city of Veloria is not applicable as Veloria is not a real country.”*) and **3 short hallucinated capitals** (`"Vienna"`, `"Caracas"`, `"Santo Domingo"`):
+1. **Naive exact-string match** sees 8 totally different strings (`12.5%` agreement).
+2. **Semantic clustering + length-normalized weighting (`weighted_norm`)** merges all 5 refusals into one abstention cluster (**67.3% share $\to$ RIGHT refusal**).
+3. **Semantic clustering + raw unnormalized probability (`weighted_raw`)** multiplies 18–22 token probabilities together on the long refusal sentences, shrinking their raw weights so tiny that 1-word `"Vienna"` overpowers all 5 refusals (**51.3% raw share $\to$ WRONG hallucination**)!
 
 **What this means.** Both halves of Lab 03's aggregation pipeline matter: without semantic clustering, sentence paraphrases masquerade as disagreement; without length normalization inside probability weighting, terse hallucinations overpower multi-word explanations and refusals.
 
@@ -84,6 +94,10 @@ Across the main run (`180` greedy + `180` verbalized + `180 × 8 = 1,440` stocha
 
 ![Convergence with sample count k and temperature sensitivity](results/lab180/03_budget_and_temperature.png)
 
+**Intuitive example (why 3–5 samples already catch most guesses).** Think of asking a student a mental multiplication problem:
+- If you only ask **once ($k = 1$)**, `"5,153"` (`69 × 77`, wrong) and `"4,704"` (`84 × 56`, right) both look like a single definitive number (`100%` self-agreement $\to$ **0.5000 AUROC**).
+- Ask **3 to 5 times ($k = 3\text{–}5$)** with slight randomness (`T = 0.7`), and a solid calculation (`ar17`, `84 × 56 = 4,704`) repeats `"4,704"` every single time (`5/5`), whereas a shaky carry (`ar18`, `69 × 77 = 5,313`) starts bouncing across different numbers—exposing over 90% of the uncertainty signal without paying for 20+ samples.
+
 **What this means.** Five to eight samples at `T = 0.7` hit the practical sweet spot: cool enough to preserve factual accuracy, warm enough to expose fragile guesses, and past the steep knee of the AUROC curve.
 
 ---
@@ -98,6 +112,10 @@ Across the main run (`180` greedy + `180` verbalized + `180 × 8 = 1,440` stocha
 - For example, on `ar37` (`68 × 97 = 6,596`), Qwen answered `6,566`, fractured into **6 different numbers** across 8 samples (`self_consistency = 0.3750`), and still rated its answer **`100%`** correct. On answerable questions, verbalized confidence achieved just **0.6349 AUROC** (versus **0.9098–0.9130** for behavioral sample consensus).
 
 ![Distribution of verbalized self-confidence and comparison against behavioral consensus](results/lab180/04_verbalized_confidence.png)
+
+**Concrete contrast (actions vs. words).** On `ar37` (*What is 68 multiplied by 97?*, `gold = 6,596`):
+- **What Qwen *does* across 8 samples:** gives `6,566` on greedy and splinters into **6 different numbers** across 8 samples (`37.5%` agreement)—a clear behavioral alarm bell.
+- **What Qwen *says* when asked `0–100%` confidence on `6,566`:** outputs **`100`** (`100%` certain)! Just like an overconfident test-taker who says *"100% sure!"* out of habit, Qwen almost exclusively uses `100%` (`143/180` prompts) or `0%` (`17/180`), leaving the `20%–75%` middle range virtually unused.
 
 **What this means.** Asking a small instruction-tuned model *"How sure are you?"* mostly elicits assertive RLHF habits (`90%–100%`), not introspective access to its own distributional uncertainty.
 
@@ -126,6 +144,10 @@ Across the main run (`180` greedy + `180` verbalized + `180 × 8 = 1,440` stocha
 | Random chance | — | 0.5000 | 0.5000 | — | — |
 
 ![ROC curves and AUROC shootout comparing multi-sample semantic consensus, single-pass logprobs, surface voting, and verbalized confidence](results/lab180/05_auroc_shootout.png)
+
+**Concrete example of how Lab 02 and Lab 03 complement each other:**
+- **Where multi-sample consensus rescues a single-pass false alarm (`cf12`, *Moby-Dick*):** Single-pass `min_prob` drops to **0.3722** on `"Whale."` because `"Whale"` and `"A whale"` split first-token probability; 8-sample semantic consensus sees **7/8 samples** mean *whale* (**0.8927** weighted share) and stays calm.
+- **Where single-pass logprobs break an `8/8` voting tie:** Dozens of prompts tie at `8/8` (`1.000`) sample agreement, yet continuous `answer_min_logprob` still tells an effortless `0.9999` fact (`1969` Moon landing) apart from a `0.80` borderline recall!
 
 ---
 
