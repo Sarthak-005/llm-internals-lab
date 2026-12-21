@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Inside an LLM's Mind — Interactive Guide to the 5 Uncertainty Labs</title>
+<style>
+:root{
+  --background:#f5f7fb;--card:#ffffff;--border:#dde2ea;--card-border:#e9ecf2;
+  --foreground:#1a2130;--muted-foreground:#5a6375;
+  --primary:#2f6fed;--primary-foreground:#ffffff;--secondary:#e8eefc;--secondary-foreground:#1e3a7b;
+  --success:#11905d;--warning:#bf7500;--error:#cf3a3a;
+  --chart-1:#2f6fed;--chart-2:#0e9f9a;--chart-3:#b5179e;--chart-4:#7b4ddb;--chart-5:#e07a1f;--chart-6:#4a8f2c;
+  --code:#eff2f8;--shadow:0 1px 2px rgba(16,24,40,.05),0 4px 14px rgba(16,24,40,.05);
+}
+[data-theme="dark"]{
+  --background:#0e1219;--card:#161b24;--border:#2a3140;--card-border:#222937;
+  --foreground:#e7eaf0;--muted-foreground:#9aa3b3;
+  --primary:#5b8cff;--primary-foreground:#0a0f1d;--secondary:#1d2842;--secondary-foreground:#c9d6ff;
+  --success:#36c58b;--warning:#f0a93b;--error:#ff6b6b;
+  --chart-1:#5b8cff;--chart-2:#2fd0c8;--chart-3:#e25cd2;--chart-4:#a687ff;--chart-5:#ff9f4a;--chart-6:#7fcf5a;
+  --code:#1c2230;--shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--background);color:var(--foreground);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--primary)}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+code{background:var(--code);padding:1px 5px;border-radius:5px}
+h1,h2,h3,h4{margin:0;line-height:1.3}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+/* ---------- top bar ---------- */
+header.top{position:sticky;top:0;z-index:40;background:var(--card);border-bottom:1px solid var(--border)}
+.top-inner{max-width:1320px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:9px 18px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;white-space:nowrap;cursor:pointer;border:0;background:none;padding:0}
+.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--chart-1),var(--chart-3));display:grid;place-items:center;color:#fff;font-size:14px;font-weight:800}
+.tabs{display:flex;gap:3px;overflow-x:auto;flex:1;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border:0;background:transparent;color:var(--muted-foreground);padding:8px 12px;border-radius:9px;font-weight:600;font-size:13.5px;white-space:nowrap}
+.tab:hover{background:var(--secondary);color:var(--secondary-foreground)}
+.tab.active{background:var(--primary);color:var(--primary-foreground)}
+.icon-btn{border:1px solid var(--border);background:var(--card);border-radius:9px;padding:7px 10px;font-size:13px;white-space:nowrap}
+.progress{height:3px;background:var(--card-border)}
+.progress>div{height:3px;background:linear-gradient(90deg,var(--chart-1),var(--chart-3));width:0;transition:width .35s}
+main{max-width:1320px;margin:0 auto;padding:22px 18px 70px}
+footer{max-width:1320px;margin:0 auto;padding:0 18px 30px;color:var(--muted-foreground);font-size:12.5px}
+/* ---------- generic ---------- */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
+.soft{background:var(--background);border:1px solid var(--card-border);border-radius:12px;padding:14px}
+.muted{color:var(--muted-foreground)}
+.small{font-size:13px}.xs{font-size:12px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:980px){.g4,.g5{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.g2,.g3,.g4,.g5{grid-template-columns:1fr}}
+.stack>*+*{margin-top:14px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--secondary);color:var(--secondary-foreground)}
+.pill.solid{background:var(--primary);color:var(--primary-foreground)}
+.btn{border:1px solid var(--border);background:var(--card);border-radius:10px;padding:8px 14px;font-size:13.5px;font-weight:600}
+.btn:hover{border-color:var(--primary)}
+.btn.primary{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary)}
+.btn:disabled{opacity:.4;cursor:default}
+.page-title{font-size:24px;font-weight:800;letter-spacing:-.01em}
+.page-sub{color:var(--muted-foreground);margin-top:6px;max-width:900px}
+.section-head{margin-bottom:16px}
+/* sub tabs */
+.subtabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--border);margin-bottom:16px;scrollbar-width:none}
+.subtabs::-webkit-scrollbar{display:none}
+.subtab{border:0;background:none;padding:10px 14px;font-weight:600;font-size:13.5px;color:var(--muted-foreground);border-bottom:2px solid transparent;white-space:nowrap;margin-bottom:-1px}
+.subtab:hover{color:var(--foreground)}
+.subtab.active{color:var(--primary);border-bottom-color:var(--primary)}
+/* master-detail */
+.md{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px}
+@media(max-width:860px){.md{grid-template-columns:1fr}}
+.md-list{display:flex;flex-direction:column;gap:6px}
+.md-item{text-align:left;border:1px solid var(--card-border);background:var(--card);border-radius:10px;padding:10px 12px;font-size:13.5px}
+.md-item:hover{border-color:var(--primary)}
+.md-item.active{background:var(--primary);border-color:var(--primary);color:var(--primary-foreground)}
+.md-item .xs{opacity:.8}
+@media(max-width:860px){.md-list{flex-direction:row;overflow-x:auto}.md-item{min-width:210px}}
+/* labs layout */
+.labs-layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:20px;align-items:start}
+.sidebar{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow-y:auto;padding:12px}
+.side-search{width:100%;border:1px solid var(--border);background:var(--background);color:var(--foreground);border-radius:9px;padding:8px 10px;font-size:13px;margin-bottom:10px}
+.side-lab{margin-bottom:6px}
+.side-lab-btn{width:100%;text-align:left;border:0;background:none;padding:8px 9px;border-radius:9px;font-weight:700;font-size:13.5px;display:flex;gap:8px;align-items:flex-start}
+.side-lab-btn:hover{background:var(--secondary)}
+.side-lab-btn.active{background:var(--secondary);color:var(--secondary-foreground)}
+.side-num{flex-shrink:0;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:11.5px;color:#fff;font-weight:800}
+.side-exp{width:100%;text-align:left;border:0;background:none;padding:6px 9px 6px 41px;border-radius:8px;font-size:13px;color:var(--muted-foreground);position:relative}
+.side-exp:hover{color:var(--foreground);background:var(--background)}
+.side-exp.active{color:var(--primary);font-weight:700;background:var(--background)}
+.side-exp.active::before{content:"";position:absolute;left:28px;top:9px;bottom:9px;width:3px;border-radius:3px;background:var(--primary)}
+.side-exp.visited::after{content:"✓";position:absolute;right:8px;color:var(--success);font-size:12px}
+.mobile-nav{display:none;margin-bottom:12px}
+.mobile-nav select{width:100%;border:1px solid var(--border);background:var(--card);color:var(--foreground);border-radius:10px;padding:9px 10px;font-size:14px}
+@media(max-width:900px){.labs-layout{grid-template-columns:1fr}.sidebar{display:none}.mobile-nav{display:block}}
+.crumbs{font-size:12.5px;color:var(--muted-foreground);margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.crumbs button{border:0;background:none;padding:0;color:var(--primary);font-size:12.5px}
+.exp-hero{border-radius:16px;padding:20px;color:#fff;margin-bottom:16px}
+.exp-hero .muted2{opacity:.88}
+.result-strip{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--secondary);color:var(--secondary-foreground);font-size:13.5px;margin-bottom:16px}
+.panel h4{font-size:14px;margin-bottom:6px}
+.callout{border-left:4px solid var(--primary);background:var(--background);border-radius:0 12px 12px 0;padding:14px 16px}
+.callout.warn{border-left-color:var(--warning)}.callout.ok{border-left-color:var(--success)}.callout.err{border-left-color:var(--error)}
+.figure-box{background:#fff;border:1px solid var(--card-border);border-radius:12px;padding:8px;cursor:zoom-in}
+.figure-box img{width:100%;height:auto;display:block;border-radius:8px}
+.fig-missing{padding:30px;text-align:center;color:#666;font-size:13px}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.pager button{text-align:left;border:1px solid var(--border);background:var(--card);border-radius:12px;padding:12px 14px}
+.pager button:hover:not(:disabled){border-color:var(--primary)}
+.pager button.next{text-align:right}
+.pager .dir{font-size:12px;color:var(--muted-foreground)}
+.pager .ttl{font-weight:700;font-size:13.5px}
+.exp-card{text-align:left;border:1px solid var(--card-border);background:var(--background);border-radius:12px;padding:14px}
+.exp-card:hover{border-color:var(--primary);transform:translateY(-1px)}
+.exp-card{transition:transform .15s,border-color .15s}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th,table.t td{padding:10px 12px;border-bottom:1px solid var(--card-border);text-align:left;vertical-align:top}
+table.t th{background:var(--background);font-weight:700}
+.kpi{cursor:pointer;text-align:left;border:1px solid var(--border);background:var(--card);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
+.kpi:hover{border-color:var(--primary)}
+.kpi .v{font-size:20px;font-weight:800;font-family:ui-monospace,Menlo,Consolas,monospace;margin:4px 0 2px}
+.journey{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.journey{grid-template-columns:1fr}}
+.jstep{position:relative;text-align:left;border:1px solid var(--border);background:var(--card);border-radius:14px;padding:14px}
+.jstep:hover{border-color:var(--primary)}
+.bar{width:100%;height:9px;border-radius:6px;background:var(--background);overflow:hidden}
+.bar>div{height:9px;border-radius:6px;transition:width .25s}
+input[type=range]{width:100%;accent-color:var(--primary)}
+select.sel{width:100%;border:1px solid var(--border);background:var(--card);color:var(--foreground);border-radius:9px;padding:8px}
+.kbd{display:inline-block;border:1px solid var(--border);border-bottom-width:2px;border-radius:6px;padding:0 6px;font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--card)}
+.formula{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--code);border-radius:10px;padding:12px 14px;font-size:14px;overflow-x:auto}
+.station{display:flex;gap:12px;align-items:flex-start;text-align:left;border:1px solid var(--card-border);background:var(--card);border-radius:12px;padding:11px 12px;width:100%}
+.station:hover{border-color:var(--primary)}
+.station.active{border-color:var(--primary);background:var(--secondary)}
+.station .dot{flex-shrink:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12.5px;background:var(--primary);color:var(--primary-foreground)}
+.arrow-down{text-align:center;color:var(--muted-foreground);font-size:14px;line-height:1;margin:2px 0}
+.lightbox{position:fixed;inset:0;background:rgba(5,8,15,.85);display:none;align-items:center;justify-content:center;z-index:100;padding:20px;cursor:zoom-out}
+.lightbox img{max-width:96vw;max-height:90vh;background:#fff;border-radius:10px;padding:6px}
+.lightbox.open{display:flex}
+.fade{animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--foreground);color:var(--background);padding:9px 14px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .2s;z-index:120}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <button class="brand" data-go="#home" title="Home"><span class="logo">LI</span><span>LLM Internals Labs</span></button>
+    <nav class="tabs" id="tabs">
+      <button class="tab" data-page="home" data-go="#home">Home</button>
+      <button class="tab" data-page="concepts" data-go="#concepts">Concepts &amp; Formulas</button>
+      <button class="tab" data-page="arch" data-go="#arch">Qwen Architecture</button>
+      <button class="tab" data-page="labs" data-go="#labs/lab01">Labs &amp; Experiments</button>
+      <button class="tab" data-page="conclusions" data-go="#conclusions">Conclusions</button>
+      <button class="tab" data-page="limits" data-go="#limits">Limitations</button>
+      <button class="tab" data-page="future" data-go="#future">Future Work</button>
+    </nav>
+    <button class="icon-btn" id="theme-btn" title="Toggle light/dark theme">◐ Theme</button>
+  </div>
+  <div class="progress"><div id="progress"></div></div>
+</header>
+
+<main id="app"></main>
+<footer>Built from the saved CSVs and figures in this repository (<code>results/</code> folders). Frozen <code>Qwen/Qwen2.5-1.5B-Instruct</code>, CPU-reproducible. Use <span class="kbd">←</span> <span class="kbd">→</span> to move between experiments.</footer>
+
+<div class="lightbox" id="lightbox"><img id="lightbox-img" alt="Enlarged figure" /></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   DATA (numbers verified against saved repo CSVs)
+   ===================================================================== */
+const LAB_COLORS = { lab01:'var(--chart-1)', lab02:'var(--chart-2)', lab03:'var(--chart-3)', lab04:'var(--chart-4)', lab05:'var(--chart-5)' };
+const LAB_GRADS = {
+  lab01:'linear-gradient(135deg,#2f6fed,#5b47d6)', lab02:'linear-gradient(135deg,#0e9f9a,#1f6fb3)',
+  lab03:'linear-gradient(135deg,#b5179e,#6d2bd9)', lab04:'linear-gradient(135deg,#7b4ddb,#2f6fed)',
+  lab05:'linear-gradient(135deg,#e07a1f,#c1121f)'
+};
+
+const GLOSSARY = [
+  { cat:'Lab 01 · Internals', term:`Hidden state / residual stream`, formula:`hᵢ⁽ℓ⁾ ∈ ℝ¹⁵³⁶   for depths ℓ = 0, 1, …, 28`,
+    plain:`The list of 1,536 numbers that represents token i after transformer layer ℓ. Depth 0 is a static dictionary lookup (“bank” is identical in “river bank” and “savings bank”); every layer adds information from the surrounding words.`,
+    analogy:`An elevator ride: the word enters on floor 0 knowing nothing about its neighbours, and picks up context on every floor up to 28.`,
+    takeaway:`In Lab 05, error-detection signal peaks at depths 19–20 (0.900 AUROC), not at depth 28 (0.846). The last layers compress the vector toward next-token prediction.` },
+  { cat:'Lab 01 · Internals', term:`Attention weight & attention entropy`, formula:`H_norm = [ −Σⱼ Aᵢⱼ log₂ Aᵢⱼ ] / log₂(i+1)   ∈ [0, 1]`,
+    plain:`When reading token i, each attention head splits 100% of its “spotlight” across the positions j ≤ i. Normalized entropy near 0 means one token gets nearly everything; near 1 means attention is spread evenly.`,
+    analogy:`Laser pointer (entropy ≈ 0) versus floodlight (entropy ≈ 1).`,
+    takeaway:`A laser-pointer head is not automatically important: Layer 15 Head 6 puts 99.99% on token 1 as a “parking spot” (an attention sink).` },
+  { cat:'Lab 01 · Internals', term:`Linear probe`, formula:`ŷ = σ(wᵀ·h/‖h‖ + b)   (L2-regularized logistic regression)`,
+    plain:`A tiny classifier trained on hidden vectors to test whether information (word sense, “will this answer be wrong?”) can be read out with a straight line. The model itself is never changed.`,
+    analogy:`Holding a ruler against a cloud of dots to see if the two colours can be separated by one straight cut.`,
+    takeaway:`Always compare against controls: depth-0 embeddings and shuffled labels should score ≈ 50% / 0.50 AUROC (they do: 50.00% and 0.485).` },
+  { cat:'Lab 02 · Tokens', term:`Logits, softmax & log-probability`, formula:`p(y) = exp(z_y) / Σᵥ exp(zᵥ),    logprob = ln p(y) ≤ 0`,
+    plain:`At every step the output head scores all 151,936 vocabulary entries (logits z). Softmax turns them into probabilities summing to 1. The logprob is 0 at p = 1 and grows more negative as p falls (p = 0.288 → −1.245).`,
+    analogy:`A vote among 151,936 candidates; the logprob is how big the winner's share was, on a log scale.`,
+    takeaway:`Summing logprobs over a whole sentence multiplies probabilities, which unfairly punishes long but correct answers.` },
+  { cat:'Lab 02 · Tokens', term:`Weakest-link probability & top-2 margin`, formula:`p_min = min_{t ∈ answer} p(yₜ),    marginₜ = p₍₁₎ − p₍₂₎`,
+    plain:`A wrong multi-token answer often has a single shaky token surrounded by easy ones (three solid digits and one guessed digit). The minimum over answer tokens catches it; the margin says how far the winner was ahead of the runner-up.`,
+    analogy:`A chain is only as strong as its weakest link.`,
+    takeaway:`Raw token_min_prob was 3× better calibrated (0.050 ECE) than the geometric mean (0.145 ECE) in Lab 04.` },
+  { cat:'Lab 02 · Tokens', term:`Shannon entropy & prompt surprisal`, formula:`H(pₜ) = −Σᵥ pₜ(v) log₂ pₜ(v)    surprisal(xⱼ) = −log p(xⱼ | x₍<j₎)`,
+    plain:`Entropy (bits) measures how spread out the vote is at one step: 0 bits is total certainty, 4+ bits is a wide-open guess. Surprisal measures how unexpected each word of the user's question is.`,
+    analogy:`Surprisal is the model raising its eyebrows while reading your question.`,
+    takeaway:`Invented names (“Veloria”: 22.9 bits vs “France”: 5.0 bits) raise surprisal before any answer is generated (0.841 error AUROC in Lab 05).` },
+  { cat:'Lab 03 · Consensus', term:`Self-consistency (semantic agreement)`, formula:`self_consistency = |C_winner| / K    over meaning clusters C₁…C_m`,
+    plain:`Draw K answers with some randomness (temperature 0.7), group answers that mean the same thing, and measure the winning group's share. Exact string matching fails on sentences, so grouping is by meaning.`,
+    analogy:`Asking the same question five times: a person who knows gives the same answer, a guesser gives different ones.`,
+    takeaway:`On open_phrasing prompts, exact-string agreement was 0.604 even at 96.7% accuracy; semantic grouping raised it to 0.875.` },
+  { cat:'Lab 03 · Consensus', term:`Semantic entropy`, formula:`H_sem = −Σ_c P(c) log₂ P(c)`,
+    plain:`Entropy over distinct meanings instead of words. Eight differently worded sentences that all say “the Moon's gravity causes tides” give 0.00 bits; eight samples naming eight different authors give 3.00 bits (= log₂ 8).`,
+    analogy:`Counting how many different stories the witnesses tell, not how many different words they use.`,
+    takeaway:`Weight clusters by length-normalized probability. Raw sequence probability lets a 1-word hallucination (“Vienna”) out-vote five 18-word correct refusals.` },
+  { cat:'Lab 04 · Calibration', term:`Calibration & ECE`, formula:`ECE = Σ_b (n_b / N) · | mean_conf(b) − accuracy(b) |`,
+    plain:`Group predictions into 10 confidence buckets (e.g. 70–80%) and compare each bucket's average confidence with its actual accuracy. ECE is the weighted average gap. Adaptive ECE uses equal-count buckets; MCE is the worst bucket.`,
+    analogy:`If a weather app says “80% rain” on 100 days, it should rain on about 80 of them.`,
+    takeaway:`Zero ECE does not mean a useful detector: predicting the average accuracy (73.3%) for every question gives 0.000 ECE and 0.50 AUROC.` },
+  { cat:'Lab 04 · Calibration', term:`Brier score & Murphy decomposition`, formula:`Brier = (1/N)Σ(pᵢ − yᵢ)² = Reliability − Resolution + Uncertainty`,
+    plain:`Mean squared error of probability forecasts (lower is better). It splits into a dishonesty penalty (Reliability, lower is better), a sharpness reward (Resolution, higher is better) and the task's built-in difficulty (Uncertainty = ȳ(1−ȳ)).`,
+    analogy:`A forecaster is scored both on honesty and on daring to make sharp, useful calls.`,
+    takeaway:`Raw verbalized confidence scored 0.1979 Brier, worse than always guessing 0.733 (0.1956).` },
+  { cat:'Lab 04 · Calibration', term:`Temperature, Platt & isotonic scaling`, formula:`p_T = softmax(z / T)    p_Platt = σ(a·logit(p) + b), a ≥ 0`,
+    plain:`Post-hoc fixes for honesty, fitted on held-out data without touching model weights. T > 1 softens over-sharp logits; Platt adjusts slope (a) and bias (b); isotonic fits a flexible staircase.`,
+    analogy:`Re-labelling a thermometer that always reads 10 degrees too hot.`,
+    takeaway:`Platt and isotonic memorize the difficulty of the calibration set; fitted on easy trivia they become badly overconfident on hard maths.` },
+  { cat:'Lab 05 · Abstention', term:`Error AUROC & Error AUPRC`, formula:`y_err = 1[answer is wrong];   AUROC = P(risk_wrong > risk_right)`,
+    plain:`AUROC is the chance a random wrong answer gets a higher risk score than a random right one (0.50 = coin flip). AUPRC measures alarm precision across recall levels: when the alarm rings, how often was the model really wrong? Chance AUPRC equals the error rate (0.267 here).`,
+    analogy:`A smoke alarm: AUROC is how well it ranks smoky rooms above clean ones; AUPRC is how often it rings for real fires.`,
+    takeaway:`Monotonic calibration changes ECE a lot but leaves AUROC and AUPRC essentially unchanged.` },
+  { cat:'Lab 05 · Abstention', term:`Risk–coverage, AURC & error budgets`, formula:`risk(c) = errors among the safest c·N answers / (c·N)`,
+    plain:`Answer the safest c% of questions and abstain (or escalate to a tool or human) on the rest. AURC averages the error over all coverages. Budget coverage asks how much traffic can be answered while keeping error at or below 5% or 2%.`,
+    analogy:`A help desk that answers easy tickets itself and forwards hard ones to a specialist.`,
+    takeaway:`Five-sample voting gets 0% coverage at a 5% budget, because 171 prompts tie at 5/5 agreement and hide 16 shared mistakes (9.36%).` }
+];
+
+const ARCH = [
+  { badge:'Input · depth 0', title:'Tokenizer & static embeddings', shape:'[batch, seq] → [batch, seq, 1536]', labs:'Control for Labs 01 & 05',
+    summary:`Text is split into BPE sub-word IDs (151,665 real tokens; numbers such as “1815” become four single-digit tokens). Depth 0 maps each ID to a fixed 1,536-number vector.`,
+    insight:`Depth 0 is the negative control: “mouse” is identical in “chased the mouse” and “moved the mouse” (50.00% probe accuracy), and the end-of-prompt token is identical for all 240 questions (0.4915 error AUROC).` },
+  { badge:'Layers 1–28', title:'28 transformer blocks (336 heads)', shape:'attn [28, B, 12, L, L] · hidden [29, B, L, 1536]', labs:'Studied in Labs 01 & 05',
+    summary:`Each block runs causal grouped-query self-attention (12 query heads) plus a SwiGLU MLP, adding updates to the 1,536-dimensional residual stream.`,
+    insight:`Heads specialize (L1H9 → previous token 81.34%; L15H6 → first token 99.99%). Word-sense probes reach 99.18% at depth 28; error probes peak earlier at depths 19–20 (0.873 before generation, 0.900 after the answer).` },
+  { badge:'Output head', title:'RMSNorm + lm_head', shape:'[B, L, 1536] → logits [B, L, 151936]', labs:'Studied in Labs 02 & 04',
+    summary:`Projects the final vector onto 151,936 vocabulary logits (271 unused padding rows get ≤ 8.3×10⁻⁵ mass), giving next-token probabilities, margins and entropy.`,
+    insight:`Prompt surprisal flags invented names in 30/30 pairs; answer-localized min logprob detects mistakes at 0.948 AUROC; instruction tuning over-sharpens these logits (best temperature T* = 1.54 > 1).` },
+  { badge:'Sampling loop', title:'Multi-answer decoding & clustering', shape:'K = 5–8 completions · T = 0.7 · top-p 0.95', labs:'Studied in Lab 03',
+    summary:`Instead of one greedy answer, draw K complete answers (scored from unwarped logits) and group paraphrases into meaning clusters without looking at the answer key.`,
+    insight:`Separates wording variety (ocean tides: 8 sentences → 1 meaning, 0.00 bits) from guessing (Mirella Vance: 8 titles → 8 meanings, 3.00 bits); semantic consensus reaches 0.913 AUROC.` },
+  { badge:'Calibration', title:'Post-hoc probability scaling', shape:'p_raw ∈ [0,1] → p_cal ∈ [0,1] (5-fold out-of-fold)', labs:'Studied in Lab 04',
+    summary:`Compares confidence buckets with real accuracy (ECE, Brier decomposition) and fits lm_head temperature, Platt and isotonic scalers on held-out folds.`,
+    insight:`Turns dishonest 75–85% scores (33–65% real accuracy) into honest ones (0.025–0.028 adaptive ECE: 84.8% predicted → 85.0% observed) without changing ranking.` },
+  { badge:'Decision layer', title:'Selective abstention gate', shape:'features from Labs 01–04 → P(error | x) ≷ τ', labs:'Studied in Lab 05',
+    summary:`Combines pre-generation probes and surprisal, single-pass answer probes and logprob margins, and multi-sample consensus to answer safe questions and abstain on likely mistakes.`,
+    insight:`A 0-token gate answers 55.4% of questions at ≤ 5% error; a 1-pass white-box gate answers 53.8% at 98.45% accuracy (≤ 2% error); full fusion reaches 0.936 AUROC.` }
+];
+
+const LABS = [
+  {
+    id:'lab01', num:'Lab 01', short:'Attention & Hidden States', folder:'01-extract-attention-hidden-states',
+    figDir:'01-extract-attention-hidden-states/results/lab612',
+    title:'Extract Attention Weights & Hidden States',
+    question:`How does context reshape a word's internal vector across 28 layers, and where do attention heads look?`,
+    dataset:`612 length-matched prompts: 306 pairs covering 18 ambiguous words (mouse, bank, bark, seal, crane, bat …).`,
+    exTitle:`Animal “mouse” vs. computer “mouse”`,
+    exBody:`“The cat chased the mouse” and “The user moved the mouse” end on the same token. At depth 0 Qwen gives “mouse” identical numbers in both (a 50% coin flip for any classifier). As the vector rises through 28 layers, “cat/chased” versus “user/moved” pull it into two separable regions, and a straight-line classifier tells the meanings apart on 607 of 612 held-out prompts (99.18%).`,
+    chart:'lab01',
+    conclusion:`Qwen separates word meanings linearly within its first few layers (92.82% at depth 1, 99.46% at depth 14, 99.18% at depth 28), while individual heads adopt rigid habits (previous-token tracking, self-focus, first-token sinks). These measurements show where information lives, not what is causally necessary.`,
+    exps:[
+      { name:'Positional specialization of 336 heads', fig:'01_specialization.png',
+        tested:`For each of 336 heads (28 layers × 12) we measured how much attention goes to the first token, the previous token and the current token, averaged across 612 prompts.`,
+        example:`At “mouse” in “The cat chased the mouse”: Layer 1 Head 9 puts 81.34% on the previous word “the” (a previous-word reader); Layer 16 Head 8 keeps 99.91% on “mouse” itself; Layer 15 Head 6 puts 99.99% on the first word “The”. Because attention must sum to 100%, heads with nothing to copy park their attention on token 1.`,
+        importance:`Shows that specialized routing circuits exist inside a frozen model, and warns against reading a 99.99% first-token “sink” as meaning the word “The” is important.`,
+        result:`A different head dominates each role: L15H6 = 99.99% first token, L1H9 = 81.34% previous token, L16H8 = 99.91% self.` },
+      { name:'Laser pointers vs. floodlights (attention entropy)', fig:'02_entropy.png',
+        tested:`Normalized entropy (0 = all weight on one token, 1 = uniform) for every head across all query positions.`,
+        example:`Reading “The cat chased the”: Layer 1 Head 4 (0.00045) and Layer 15 Head 6 (0.00061) are both razor-thin laser pointers, but one points at the current word and the other at word 1. Layer 2 Head 7 (0.91572) is a floodlight spreading about 25% on each visible word.`,
+        importance:`Entropy only measures beam width, not where the beam points. It has to be read together with positional preferences.`,
+        result:`Head entropy spans three orders of magnitude, from 0.00045 (L1H4) to 0.91572 (L2H7).` },
+      { name:'Same-meaning vs. different-meaning similarity across depth', fig:'03_senses.png',
+        tested:`At each depth 0–28, average cosine similarity between target-word vectors that share a meaning versus vectors with opposite meanings (always comparing different sentence templates).`,
+        example:`For “bank” (river vs. money): depth 0 gap 0.0000 (both 1.0000). Depth 14 gap +0.1336 (0.7775 within vs 0.6439 across). Depth 28 gap shrinks to +0.0293 (0.9144 vs 0.8851) because every sentence-final noun is preparing to predict similar next tokens, such as a full stop.`,
+        importance:`Explains a common surprise: raw similarity in late layers narrows even when meanings remain separable.`,
+        result:`All 18 words start at a 0.0000 gap, peak in the middle layers and keep a positive final gap (largest: “date” +0.1229, smallest: “bank” +0.0293).` },
+      { name:'Held-out linear probe for word sense', fig:'04_probe.png',
+        tested:`L2 logistic regression on unit-length 1,536-dim vectors at each depth, holding out a complete sentence pair each time.`,
+        example:`Hold out “The trunk has rough bark” vs. “The dog lost its bark” and train on the other 38 “bark” sentences: 50.00% at depth 0, 92.82% average across words at depth 1, and 40/40 (100%) on “bark” by depth 28.`,
+        importance:`Establishes the probing method and depth-0 control that Lab 05 reuses to probe “am I about to be wrong?”.`,
+        result:`607 of 612 held-out prompts correct (99.18% prompt-weighted, 98.79% word-weighted; 100% on 14 of 18 words).` }
+    ]
+  },
+  {
+    id:'lab02', num:'Lab 02', short:'Token Entropy & Logprobs', folder:'02-token-entropy-and-logprobs',
+    figDir:'02-token-entropy-and-logprobs/results/lab215',
+    title:'Token Entropy & Log-Probabilities',
+    question:`When the text looks fluent, where does doubt hide inside the next-token distribution?`,
+    dataset:`215 prompts, 12,265 scored tokens: common facts, obscure facts, arithmetic, 30 real/invented entity pairs (ep01–ep30) and 30 terse/verbose format pairs (fp01–fp30).`,
+    exTitle:`“1815” vs. a fluent wrong author`,
+    exBody:`For the Battle of Waterloo, every digit of “1815” is chosen at 100% (0.00 bits). For “The Master and Margarita” (real author: Mikhail Bulgakov), Qwen writes “Dmitri Makharovich Sholokhov”. The piece “ Mak” won only 28.8% (4.39 bits, ahead of “ Sh” at 18.4%), and then “-ok-h-ov” snapped back to 100% simply because the spelling was locked in. The weakest token reveals the guess.`,
+    chart:'lab02',
+    conclusion:`Greedy text hides big internal coin flips. Restricting logprobs and entropy to the answer tokens (dropping echoed question words and punctuation) predicts mistakes at 0.948–0.959 AUROC on answerable questions. A single token still cannot tell harmless wording choices (“Whale” vs “A whale”) from real ignorance, which motivates Lab 03.`,
+    exps:[
+      { name:'Token-by-token anatomy: knowing vs. guessing', fig:'01_token_anatomy.png',
+        tested:`Two exact passes (greedy generation, then teacher-forced rescoring agreeing within 5.5×10⁻⁵) with the top-5 rival tokens at every step.`,
+        example:`“1815” stays at p = 1.000 on all four digits. “Dmitri Makharovich Sholokhov” spikes to 4.39 bits at “ Mak” (28.8%) and 4.32 bits at “ Sh” (52%), then falls to ≤ 0.03 bits on “ok”, “h”, “ov”. Like a contestant who hesitates over the first syllable but then has only one way to finish the name.`,
+        importance:`Guessing is concentrated in one or two branching tokens; later sub-word pieces look 100% confident even inside an invented name.`,
+        result:`Motivates weakest-link scoring (answer_min_logprob) instead of averaging.` },
+      { name:'Where doubt lives in a sentence (token roles)', fig:'02_doubt_by_role.png',
+        tested:`All 12,265 tokens split, without looking at the answer key, into prompt, first answer token, other answer tokens, boilerplate (echoed words, punctuation) and end-of-sequence.`,
+        example:`For “Paris.” (capital of France), “Paris” is 99.84% certain, but the optional full stop splits 56.2% vs 43.7% against stopping immediately (&lt;|im_end|&gt;). Without filtering, this harmless style choice looks like a 56%-confident answer.`,
+        importance:`Punctuation and stop-token splits create fake uncertainty unless boilerplate is masked out.`,
+        result:`Doubt concentrates at the first answer token (0.56 bits mean entropy; 7.44% fall below p = 0.5, eight times the rate for end tokens at 0.93%). Half of boilerplate tokens have entropy below 0.0037 bits.` },
+      { name:'Why whole-sentence likelihood fails (terse vs. verbose)', fig:'03_length_and_boilerplate.png',
+        tested:`The same 30 facts asked twice: one-word reply versus full-sentence reply.`,
+        example:`Length tax (Rome): terse “Rome.” has 99.0% raw probability; “The capital city of Italy is Rome.” drops to 80.3% despite 99.92% on “Rome”. Filler camouflage (hardest mineral): the wrong “Talc is the hardest natural mineral…” has 38.4% on “Talc”, but 11 easy echoed words lift its sentence average to 90.4%, above the correct one-word “Diamond” (83.1%).`,
+        importance:`Shows two opposite traps: summing punishes verbosity, averaging rewards filler.`,
+        result:`4.1× longer answers made summed logprob 3.1× worse (−0.117 → −0.358); answer-only, length-normalized logprob was format-fair (−0.0425 vs −0.0491).` },
+      { name:'Does the model notice invented names while reading?', fig:'04_prompt_surprisal.png',
+        tested:`30 identical templates with a real entity (France, Einstein, Versailles) swapped for an invented one (Veloria, Henrik Valenkov, Morvathia); we measured surprisal while reading the question.`,
+        example:`Reading “France” costs 4.99 bits of surprise; reading “Veloria” peaks at 22.87 bits (over 200,000× less expected). Yet Qwen still invented an answer for 22 of the 30 fake entities, with 5.2× higher answer entropy (2.62 vs 0.50 bits).`,
+        importance:`The model registers unfamiliar entities before it writes a single answer token.`,
+        result:`Higher mean surprisal in 28/30 pairs (11.63 vs 4.69 bits) and higher peak surprisal in 30/30 pairs (18.59 vs 6.64 bits).` },
+      { name:'Can single-pass scores rank mistakes?', fig:'05_error_discrimination.png',
+        tested:`Each score was used to rank all responses (no training) and compared against correctness with AUROC.`,
+        example:`A correct refusal such as “Korvathium is not a real element on the periodic table.” (11 tokens) is penalized by length-based scores compared with a one-word hallucination like “Fe”; answer-localized min logprob does not have this problem.`,
+        importance:`Benchmarks a zero-extra-cost signal against length (0.6735) and whole-sentence baselines.`,
+        result:`Every answer-localized score beat every whole-sentence score: 0.946–0.959 AUROC on 185 answerable questions and 0.921–0.928 on all 215.` }
+    ]
+  },
+  {
+    id:'lab03', num:'Lab 03', short:'Multi-Answer Consensus', folder:'03-multi-answer-confidence',
+    figDir:'03-multi-answer-confidence/results/lab180',
+    title:'Multi-Answer Confidence & Semantic Consensus',
+    question:`When token uncertainty is high, is Qwen choosing between phrasings, or between conflicting facts?`,
+    dataset:`180 prompts (150 reused from Lab 02 + 30 open-ended explanations) × greedy + verbal self-rating + 8 samples + temperature sweep = 2,088 completions.`,
+    exTitle:`Ocean tides (8 sentences, 1 meaning) vs. an invented author`,
+    exBody:`Ask 8 times what causes ocean tides: 8 different sentences (12.5% exact match), all meaning the Moon's and Sun's gravity, so 1 meaning cluster (0.00 bits). Ask 8 times what monster story “Mirella Vance” wrote: 8 incompatible titles (“The Night Garden”, “Dracula”, “The Monkey's Paw” …), so 8 clusters (3.00 bits, the maximum).`,
+    chart:'lab03',
+    conclusion:`Grouping answers by meaning separates wording variety from guessing, raising sentence-level agreement from 0.604 to 0.875 and reaching 0.913 AUROC (tied with single-pass min logprob at 0.912; most of the gain arrives by K = 5). Asking Qwen “how sure are you, 0–100?” fails (0.635 AUROC): it claims ≥ 80% on 78% of its mistakes.`,
+    exps:[
+      { name:'Wording doubt vs. factual doubt', fig:'01_lexical_vs_epistemic.png',
+        tested:`Single-pass peak token entropy (Lab 02) plotted against 8-sample semantic entropy for every prompt.`,
+        example:`“Why does ice float?”: 6 different sentences (“…because it has a lower density…”, “…because it's less dense…”) form 1 cluster (0.00 bits). “Who wrote The Master and Margarita?”: 8 samples split across 5 wrong authors (2.16 bits). “Moby-Dick is a…”: greedy “Whale.” had 3.12 bits of token entropy, but 7/8 samples meant whale.`,
+        importance:`Resolves Lab 02's blind spot without peeking at the answer key.`,
+        result:`Open-ended explanations shrink from 3.53 distinct strings to 1.63 meanings (0.40 bits); invented-entity prompts scatter into 3.73 meanings (1.42 bits).` },
+      { name:'String voting vs. length-normalized semantic weighting', fig:'02_clustering_and_voting.png',
+        tested:`Exact-string agreement, plain semantic majority vote, vote weighted by length-normalized probability, and vote weighted by raw sequence probability.`,
+        example:`“Capital of Veloria?”: 5 samples correctly refuse in long 15–22-token sentences; 3 hallucinate “Vienna”, “Caracas”, “Santo Domingo”. Length-normalized weighting picks the refusal (67.3%, correct). Raw probability multiplies 20 token probabilities on each refusal, shrinking them so much that one-word “Vienna” wins (51.3%, wrong).`,
+        importance:`Shows that both meaning-grouping and length normalization are required.`,
+        result:`Agreement on 60 sentence prompts rose from 0.725 to 0.908; raw weighting lowered refusal accuracy on invented entities from 26.7% to 20.0%.` },
+      { name:'How many samples, and at what temperature?', fig:'03_budget_and_temperature.png',
+        tested:`AUROC using the first k ∈ {1,2,3,4,5,6,8} samples, and a temperature sweep T ∈ {0.4, 0.7, 1.0} on 18 questions.`,
+        example:`With one sample everything agrees with itself (0.50 AUROC). Ask 3–5 times and a solid calculation (84 × 56 = 4,704) repeats every time, while a shaky carry (69 × 77) starts bouncing between numbers.`,
+        importance:`Sets the K = 5, T = 0.7 budget used in Labs 04 and 05.`,
+        result:`AUROC: 0.500 (k=1) → 0.796 (k=2) → 0.852 (k=3) → 0.879 (k=5) → 0.891 (k=8). Raising T from 0.4 to 1.0 grew distinct strings (1.78 → 3.06) much faster than meanings (1.11 → 1.78).` },
+      { name:'Verbal self-confidence vs. behaviour', fig:'04_verbalized_confidence.png',
+        tested:`A second prompt asked Qwen for the probability (0–100) that its own answer was correct.`,
+        example:`68 × 97 = 6,596: Qwen answered 6,566, gave 6 different numbers across 8 samples, and still rated itself “100”. Across 30 arithmetic questions (43.3% correct) its average stated confidence was 98.8%.`,
+        importance:`Debunks the shortcut of asking a small instruction-tuned model to grade itself.`,
+        result:`“100” on 143/180 prompts, 80–100 on 89.4%; ≥ 80% claimed on 78.3% of answerable mistakes (0.635 AUROC).` },
+      { name:'Single-pass (Lab 02) vs. multi-sample (Lab 03)', fig:'05_auroc_shootout.png',
+        tested:`ROC comparison of single-pass, multi-sample, exact-string and verbal estimators.`,
+        example:`Multi-sample consensus rescues “Whale.” (single-pass min prob only 0.37 because “Whale”/“A whale” split the vote). Single-pass logprobs break 8/8 voting ties, separating an effortless 0.9999 fact from a borderline 0.80 recall.`,
+        importance:`White-box logprobs give about the same AUROC at 1/8 the cost on short answers; semantic consensus is essential for closed APIs and free-form text.`,
+        result:`Answer max entropy 0.915, answer min logprob 0.912 and 8-sample weighted consensus 0.913, far ahead of exact-string voting (0.827) and verbal confidence (0.635).` }
+    ]
+  },
+  {
+    id:'lab04', num:'Lab 04', short:'Calibration', folder:'04-calibration-experiment',
+    figDir:'04-calibration-experiment/results/lab240',
+    title:'Calibration Experiment (Honest Probabilities)',
+    question:`When a score says 80%, is Qwen right 80% of the time, and how much can post-hoc scaling fix?`,
+    dataset:`240 questions in 5 tiers of 48 (easy, medium, hard facts, hard maths, traps); 176/240 correct (73.33%); 1,680 generations plus an exact 81-point temperature grid over all 151,936 logits.`,
+    exTitle:`“91% sure” on a wrong multiplication`,
+    exBody:`93 × 68 = 6,324, but Qwen answers “6204”. Three digits are 96–99% certain and the wrong digit drops to 75.7%. Averaging the four digits says 90.9%; the weakest link says 75.7%. Over all answers scored 70–80% by the average, Qwen is right only 33.3% of the time. Platt scaling makes scores honest (84.8% predicted → 85.0% observed) but cannot add ranking power.`,
+    chart:'lab04',
+    conclusion:`Five of six raw scores are overconfident (0.117–0.199 ECE); weakest-link token_min_prob is the exception (0.050 ECE). The learned lm_head temperature T* = 1.54 > 1 shows instruction tuning over-sharpens logits. Platt scaling cuts adaptive ECE to 0.025–0.028 without changing AUROC, but Platt and isotonic break when question difficulty shifts.`,
+    exps:[
+      { name:'Raw reliability audit', fig:'01_raw_reliability.png',
+        tested:`Six raw scores plus a constant base-rate control (≈ 0.733) compared against accuracy in 10 confidence buckets.`,
+        example:`Average-token confidence 70–80% → 33.3% correct (7/21). 4-of-5 samples agreeing → 44.4% correct (8/18). Raw sequence probability looks balanced only because two errors cancel: “The Nile River empties into the Mediterranean Sea.” is correct but its multiplied probability is just 0.33.`,
+        importance:`Directly answers the lab's question: out-of-the-box “80%” often means 33–65%.`,
+        result:`token_min_prob is best on every metric (0.050 ECE, 0.110 Brier, 0.909 AUROC; 81.0% correct in the 80–90% bucket); verbal confidence is worst (0.199 ECE).` },
+      { name:'Brier decomposition & the five tiers', fig:'02_brier_decomposition.png',
+        tested:`Brier split into Reliability (dishonesty), Resolution (sharpness) and Uncertainty (0.1956), per score and per tier.`,
+        example:`Three forecasters in a city that is sunny 73.3% of days. The lazy one always says 73.3%: perfectly honest, useless (0.1956 Brier). The loud one shouts “100% sunny!”, even on maths questions where it is right 31% of the time: 0.1979 Brier, worse than lazy. The sharp one (token_min_prob) says 99% on easy capitals and 20–55% on hard maths: 0.1102 Brier.`,
+        importance:`Testing calibration only on easy trivia (96–98% accuracy) hides miscalibration that explodes in the 30–55% accuracy range.`,
+        result:`Raw verbal confidence has negative skill compared with a constant guess; on hard maths its tier ECE is 0.597.` },
+      { name:'Recalibration: temperature vs. Platt vs. isotonic', fig:'03_posthoc_recalibration.png',
+        tested:`lm_head temperature, 1-parameter odds scaling, 2-parameter Platt and isotonic regression, all fitted and tested with 5-fold cross-validation.`,
+        example:`69 × 77 answered as 5153 (wrong): raw confidence 75.5% → temperature T* = 1.54 → 53.2% → Platt (a = 1.17, b = −1.72) → 34.7%, matching Qwen's real ~31% accuracy on such problems.`,
+        importance:`Shows that logits are over-sharpened (T* > 1) and that multi-token answers also need Platt's negative bias.`,
+        result:`Platt cut adaptive ECE from 0.146 to 0.028 (geometric mean) and to 0.025 (min prob), beating isotonic (0.066 / 0.040) on 192-example folds.` },
+      { name:'Calibration under difficulty shift', fig:'04_difficulty_shift.png',
+        tested:`Calibrators fitted on easy + medium (96.9% correct) and tested on hard + maths + traps (57.6%), and the reverse.`,
+        example:`Fitted on an easy quiz, Platt learns that “75% sure” usually means right and boosts it to 90%+. On the hard exam it pushes Qwen's already overconfident 83% up to 91%, making ECE worse (0.257 → 0.330). Reversed, it becomes paranoid on easy facts.`,
+        importance:`Production warning: 2-parameter calibrators memorize the difficulty of the data they were fitted on.`,
+        result:`Uncalibrated token_min_prob (0.117 ECE easy→hard, 0.064 hard→easy) and 1-parameter temperature were far more robust.` },
+      { name:'Honesty vs. ranking power', fig:'05_calibration_vs_discrimination.png',
+        tested:`Each score plotted as (adaptive ECE, AUROC) before and after Platt scaling, with the base-rate control.`,
+        example:`On 189 prompts Qwen says “100”; 156 of those answers are right. Calibration crosses out “100%” on all 189 stickers and writes “≈ 83%”. The sticker is now honest, but every answer wears the same sticker, so you still cannot tell “Paris” from “6204”.`,
+        importance:`Calibration fixes honesty, not ranking, which motivates combining signals in Lab 05.`,
+        result:`Every Platt arrow moves left to 0.025–0.042 adaptive ECE while AUROC stays put (≈ 0.905 white-box, ≈ 0.807 sampling, 0.693 verbal, 0.492 constant).` }
+    ]
+  },
+  {
+    id:'lab05', num:'Lab 05', short:'Error Prediction & Abstention', folder:'05-confidence-error-prediction',
+    figDir:'05-confidence-error-prediction/results/lab240',
+    title:'Confidence-Based Error Prediction & Selective Abstention',
+    question:`Can hidden states, token margins, sampling consensus and calibration together predict mistakes well enough to abstain safely?`,
+    dataset:`The same 240 questions (64 mistakes = 26.67%), with 29-layer hidden states before and after answering (240 × 29 × 1536), prompt surprisal, margins, logprobs and 5-sample consensus.`,
+    exTitle:`A strict “at most 2% wrong” rule`,
+    exBody:`Suppose answers may only be given automatically if at least 98% of them are correct; everything else goes to a calculator, search engine or human. Five-sample voting can answer 0% of questions under this rule, because 171 questions tie at 5/5 agreement and hide 16 shared mistakes (9.36%). The single-pass white-box detector breaks those ties and answers 129 of 240 (53.75%) with just 2 mistakes (98.45% correct).`,
+    chart:'lab05',
+    conclusion:`Combining signals beats any single lab: a 0-token gate answers 55.4% at ≤ 5% error; the single-pass white-box detector reaches 0.929 AUROC / 0.811 AUPRC (53.8% coverage at ≤ 2% error); full fusion reaches 0.936 AUROC / 0.839 AUPRC (67.1% coverage at ≤ 5% error, 87% of the oracle limit). The remaining errors are confident misconceptions that need external tools.`,
+    exps:[
+      { name:'Error probes before vs. after speaking, all 29 depths', fig:'01_layerwise_error_probes.png',
+        tested:`Linear “will this be wrong?” probes at every depth, read at the last prompt token (before answering) and over the answer tokens (after answering), against depth-0 and shuffled-label controls.`,
+        example:`Before writing anything, the gate gives “capital of France?” 2.8% risk and “capital of Dravikos?” (invented) 62.5% risk. For “84 × 56” vs. “47 × 59”, the pre-answer risk is similar (62% vs 52%); only after the digits appear does 4704 look solid (24.6% risk) and 2713 look shaky (91.4% risk).`,
+        importance:`Separates two kinds of uncertainty, “this topic is unfamiliar” versus “this calculation slipped”, and shows signal peaks around 70% depth, not at the last layer.`,
+        result:`Controls at chance (0.492, 0.485). Pre-answer peak at depth 20 (0.873 AUROC); post-answer peak at depth 19 (0.900 vs 0.846 at depth 28).` },
+      { name:'Single-signal shootout (AUROC & AUPRC)', fig:'02_single_signal_discrimination.png',
+        tested:`22 single signals and controls compared on error AUROC and error AUPRC (chance = 0.267).`,
+        example:`Block the riskiest 48 of 240 answers: at random you catch about 13 mistakes and waste 35 good answers; using 1 − token_min_prob, 38 of the 48 blocked answers are real mistakes (~79%). Prompt surprisal (0.841 AUROC) beats asking the model how sure it is (0.720) without generating a word.`,
+        importance:`AUPRC measures how often the alarm is right, which matters when mistakes are a minority.`,
+        result:`token_min_prob leads single signals (0.909 AUROC, 0.783 AUPRC), ahead of peak entropy (0.908 / 0.770) and 5-sample disagreement (0.834 / 0.703).` },
+      { name:'Risk–coverage curves & strict error budgets', fig:'03_risk_coverage_abstention.png',
+        tested:`Error rate when answering only the safest c% of questions, bounded by random abstention (26.67% flat) and a perfect oracle; plus maximum coverage at ≤ 10%, ≤ 5% and ≤ 2% error.`,
+        example:`At 80% coverage, the 1-pass detector cuts error from 26.67% to 13.02% (oracle minimum 8.33%). At ≤ 5% error, the 0-token gate answers 55.4% and full fusion 67.1%. At ≤ 2% error, the 1-pass detector answers 53.8% while 5-sample voting answers 0%.`,
+        importance:`Turns abstract AUROC into automation capacity and error guarantees.`,
+        result:`The 1-pass white-box detector adds +10.4 percentage points of ≤ 2%-error coverage over the best single score (53.75% vs 43.33%) and is well calibrated (0.040 ECE).` },
+      { name:'Combining signals & unseen-tier generalization', fig:'04_combiners_and_domain_shift.png',
+        tested:`Four combiners (0-token pre-gate, 1-pass white-box, 5-sample black-box, full fusion) under 5-fold CV and leave-one-tier-out transfer.`,
+        example:`Train without any maths and then test on maths: inside maths the detector still ranks “83 × 77 → 6301” as much riskier than “46 × 27 → 1242” (≈ 0.90 within-tier AUROC), but a pure hidden-state probe has never seen multiplication and its probability scale drifts (pooled AUPRC 0.689 → 0.220). token_min_prob needs no training and holds at 0.783.`,
+        importance:`Learned probes help when trained on representative traffic; parameter-free token_min_prob anchors performance on unseen task types.`,
+        result:`5-fold AUPRC rises from 0.783 (best single) to 0.811 (1-pass) to 0.839 (full fusion, 0.936 AUROC).` },
+      { name:'Autopsy: what still slips through?', fig:'05_hard_failure_autopsy.png',
+        tested:`Every caught and missed mistake at the 80% coverage point (48 abstentions, 39 of them real mistakes = 81% precision).`,
+        example:`Caught in one pass: “capital of Nordenvale?” → “Valemonte” (min prob 0.114, 0/5 agreement → 99.9% risk). Rescued by sampling: 37 × 24 → “900” (1-pass risk 39.7%, samples scatter → 75.0%). True blind spot: “continent of Mount Kaelhorn?” (invented) → “Europe” at 0.971 min prob and 5/5 agreement, because “-horn” evokes the Matterhorn (10.2% risk).`,
+        importance:`Marks the ceiling of self-monitoring: internal signals cannot flag a confident, uncontested false belief.`,
+        result:`A clean division of labour: single-pass white-box abstention catches most uncertain guesses cheaply; retrieval and tools handle confident misconceptions (Bujumbura, Yangon, Mount Everest, Ferrovanite → Fe).` }
+    ]
+  }
+];
+
+const LIMITS = [
+  { title:'Confident blind spots', color:'var(--error)',
+    body:`Every probe, margin and vote measures internal hesitation. When pretraining stores a strong wrong memory there is nothing to detect: “Bujumbura” for Burundi's capital (5/5 samples, 0.803 min prob), “Mount Everest” for the tallest mountain base-to-peak, or invented “Mount Kaelhorn” → “Europe” (0.971 min prob, 5/5 samples).`,
+    fix:`Pair abstention with retrieval (RAG) and tools for verification.` },
+  { title:'Association is not causation', color:'var(--warning)',
+    body:`Lab 01 shows where heads look (L15H6: 99.99% first token; L1H9: 81.34% previous token) and that probes can read word sense (99.18%). It does not show that removing a head would break the model's behaviour.`,
+    fix:`Causal tests: head ablation and activation patching against matched control heads.` },
+  { title:'Calibration and probes drift under domain shift', color:'var(--warning)',
+    body:`Platt/isotonic fitted on easy questions (96.9% correct) made hard questions worse (ECE 0.257 → 0.330). Hidden-state probes held out from a whole tier lost their probability scale (pooled AUPRC 0.689 → 0.220), while token_min_prob stayed at 0.783.`,
+    fix:`Fit calibrators on representative traffic, or condition temperature on prompt difficulty.` },
+  { title:'Discrete ties with small sample budgets', color:'var(--chart-3)',
+    body:`With K = 5, agreement can only be 0, 0.2, 0.4, 0.6, 0.8 or 1.0. 171 of 240 questions (71%) tie at 5/5 with a 9.36% error floor, so strict 2–5% budgets are impossible with voting alone.`,
+    fix:`Use continuous single-pass scores, or larger K.` },
+  { title:'Rule-based answer spans and paraphrase grouping', color:'var(--chart-2)',
+    body:`To avoid answer-key leakage and keep runs CPU-friendly, answer spans and meaning clusters use deterministic rules rather than a judge model. Indirect paraphrases (“refraction” vs “splits white light into its colours”) can stay in separate clusters.`,
+    fix:`Add an NLI entailment model for clustering.` },
+  { title:'One small model, modest datasets', color:'var(--chart-1)',
+    body:`Everything uses Qwen2.5-1.5B-Instruct on 180–612 hand-built prompts so signals can be compared on a CPU. Larger models solve more maths and may express confidence differently; tight error budgets on 240 questions move in steps of about 0.8% per mistake.`,
+    fix:`Replicate across model sizes and on public benchmarks with confidence intervals.` }
+];
+
+const FUTURE = [
+  { tag:'Causal post-training', title:'Base vs. instruct checkpoint audit', body:`Run Labs 04–05 on the base Qwen2.5-1.5B and the instruct version to measure how much instruction tuning raises the best temperature (T* = 1.54) and verbal overconfidence.` },
+  { tag:'Scale & families', title:'Multi-model, public-benchmark replication', body:`Repeat Labs 04–05 on Qwen2.5-7B/14B, Llama-3.1-8B and Gemma-2-9B with 1,000+ TriviaQA, TruthfulQA and GSM8K questions; test whether the ~70%-depth probe peak holds.` },
+  { tag:'Mechanistic', title:'Head ablation & weakest-token probing', body:`Switch off candidate heads (e.g. L1H9) against control heads to test necessity, and probe the hidden vector at the lowest-margin answer token instead of averaging.` },
+  { tag:'Semantics', title:'NLI-based clustering for long answers', body:`Combine fast rule-based grouping with a small entailment model to merge indirect paraphrases in multi-sentence and chain-of-thought answers.` },
+  { tag:'Domain shift', title:'Difficulty-aware temperature', body:`Predict the temperature T(x) from free prefill features (prompt surprisal, depth-20 state) so calibration adapts when traffic moves from easy lookups to hard reasoning.` },
+  { tag:'Closed loop', title:'Abstain-and-route system', body:`Turn abstentions into recovered answers: send unfamiliar entities to search and shaky arithmetic to a calculator, and measure end-to-end accuracy per unit of compute.` }
+];
+
+const TOKEN_PRESETS = {
+  waterloo:{ label:'Known: “1815”', cands:[['“1”',0.9994],['“ 1”',0.0003],['“June”',0.0001],['“the”',0.0001],['all others',0.0001]],
+    note:'Landslide: p ≈ 1, margin ≈ 1, entropy ≈ 0 bits. Every digit of 1815 looks like this.' },
+  paris:{ label:'Style split: “.” vs stop', cands:[['“.”',0.5620],['end of answer',0.4366],['“,”',0.0008],['“ is”',0.0004],['all others',0.0002]],
+    note:'A harmless formatting coin flip after “Paris” (which itself was 99.84% certain). Filtering boilerplate avoids a false alarm.' },
+  mak:{ label:'Guess: “ Mak”', cands:[['“ Mak”',0.2880],['“ Sh”',0.1844],['“ Pr”',0.0610],['“ Med”',0.0520],['long tail',0.4146]],
+    note:'Caught: the winner has only 28.8%, a margin of 0.104 and high entropy, even though the rest of the name later looks 100% certain.' },
+  flat:{ label:'5-way coin flip', cands:[['option A',0.2],['option B',0.2],['option C',0.2],['option D',0.2],['option E',0.2]],
+    note:'Zero margin and 2.32 bits (log₂ 5). Greedy decoding still prints “option A” with no warning.' }
+};
+
+// coverage%, random, verbal, k5, pregen, wb1, full, oracle  (interpolated between verified checkpoints)
+const RC = [
+  [45,26.67,15.87,9.36,2.78,0.93,0.93,0],[54,26.67,15.87,9.36,4.20,1.55,2.30,0],[55,26.67,15.87,9.36,4.51,2.27,2.42,0],
+  [61,26.67,15.87,9.36,7.40,4.76,3.60,0],[67,26.67,15.87,9.36,10.10,6.83,4.97,0],[70,26.67,15.87,9.36,11.31,7.74,6.55,0],
+  [73,26.67,15.87,9.70,14.10,9.10,8.50,0],[77,26.67,16.20,12.60,16.80,11.40,10.60,4.86],[80,26.56,16.93,14.06,18.23,13.02,12.50,8.33],
+  [85,26.67,19.30,16.80,20.60,16.40,15.90,13.73],[90,26.85,21.74,19.91,22.69,19.91,19.91,18.52],[95,26.75,24.20,23.30,24.70,23.30,23.30,22.81],
+  [100,26.67,26.67,26.67,26.67,26.67,26.67,26.67]
+];
+
+/* =====================================================================
+   STATE, ROUTING & HELPERS
+   ===================================================================== */
+const app = document.getElementById('app');
+const SEQ = [];
+LABS.forEach(l => { SEQ.push({lab:l.id, exp:0}); l.exps.forEach((e,i) => SEQ.push({lab:l.id, exp:i+1})); });
+const visited = new Set(JSON.parse(localStorage.getItem('llm-guide-visited') || '[]'));
+let expTab = 'what';
+let lastExpKey = '';
+let conceptsState = { tok:'waterloo', cov:80 };
+let recState = { access:'whitebox', format:'short', budget:'strict' };
+
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+function go(hash){ if (location.hash === hash) route(); else location.hash = hash; }
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), 1600); }
+
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]');
+  if (g) { e.preventDefault(); go(g.dataset.go); }
+  const z = e.target.closest('[data-zoom]');
+  if (z) { $('#lightbox-img').src = z.dataset.zoom; $('#lightbox').classList.add('open'); }
+});
+$('#lightbox').addEventListener('click', () => $('#lightbox').classList.remove('open'));
+
+// theme
+const savedTheme = localStorage.getItem('llm-guide-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+document.documentElement.dataset.theme = savedTheme;
+$('#theme-btn').addEventListener('click', () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t; localStorage.setItem('llm-guide-theme', t);
+});
+
+// keyboard navigation
+document.addEventListener('keydown', e => {
+  if (['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)) return;
+  if (e.key === 'Escape') $('#lightbox').classList.remove('open');
+  const [page, a, b] = parse();
+  if (page !== 'labs') return;
+  const pos = SEQ.findIndex(s => s.lab === (a||'lab01') && s.exp === (b ? +b : 0));
+  if (e.key === 'ArrowRight' && pos < SEQ.length - 1) goSeq(pos + 1);
+  if (e.key === 'ArrowLeft' && pos > 0) goSeq(pos - 1);
+  if (['1','2','3','4'].includes(e.key) && b) { setExpTab(['what','example','result','figure'][+e.key - 1]); }
+});
+
+function parse(){ return location.hash.replace(/^#\/?/, '').split('/').filter(Boolean); }
+function goSeq(i){ const s = SEQ[i]; go(s.exp ? `#labs/${s.lab}/${s.exp}` : `#labs/${s.lab}`); }
+function seqLabel(s){ const l = LABS.find(x => x.id === s.lab); return s.exp ? `${l.num} · Exp ${s.exp}: ${l.exps[s.exp-1].name}` : `${l.num} overview: ${l.short}`; }
+
+window.addEventListener('hashchange', route);
+function route(){
+  const [page='home', a, b] = parse();
+  $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.page === page));
+  let pct = 0;
+  switch(page){
+    case 'concepts': renderConcepts(a || 'glossary', b ? +b : 0); pct = 0; break;
+    case 'arch': renderArch(a ? +a : 1); break;
+    case 'labs': {
+      const lab = a || 'lab01', exp = b ? +b : 0;
+      renderLab(lab, exp);
+      const pos = SEQ.findIndex(s => s.lab === lab && s.exp === exp);
+      pct = ((pos + 1) / SEQ.length) * 100; break;
+    }
+    case 'conclusions': renderConclusions(a || 'chain'); break;
+    case 'limits': renderLimits(a ? +a : 0); break;
+    case 'future': renderFuture(); break;
+    default: renderHome();
+  }
+  $('#progress').style.width = pct + '%';
+  const key = location.hash;
+  if (key !== lastExpKey) { window.scrollTo({top:0, behavior:'instant' in window ? 'instant' : 'auto'}); lastExpKey = key; }
+}
+
+function subtabs(items, active, base){
+  return `<div class="subtabs">${items.map(([k,label]) => `<button class="subtab ${k===active?'active':''}" data-go="${base}/${k}">${label}</button>`).join('')}</div>`;
+}
+
+/* =====================================================================
+   HOME
+   ===================================================================== */
+function renderHome(){
+  const kpis = [
+    ['lab01','Lab 01 · Word meaning','99.18%','probe accuracy (50% at depth 0)'],
+    ['lab02','Lab 02 · Token doubt','0.948','AUROC, weakest answer token'],
+    ['lab03','Lab 03 · Consensus','0.913','AUROC, meaning-level agreement'],
+    ['lab04','Lab 04 · Calibration','0.025','adaptive ECE after Platt (T* = 1.54)'],
+    ['lab05','Lab 05 · Abstention','98.45%','accuracy on 53.8% of traffic, 1 pass']
+  ];
+  app.innerHTML = `<div class="fade stack">
+    <section class="card" style="padding:26px">
+      <span class="pill">Interactive walkthrough · frozen Qwen2.5-1.5B-Instruct</span>
+      <h1 class="page-title" style="font-size:30px;margin-top:12px;max-width:900px">How can we tell when a language model actually knows something, and when it is guessing?</h1>
+      <p class="page-sub" style="font-size:16px">Ask Qwen the year of Waterloo and it says “1815”. Ask who wrote <em>The Master and Margarita</em> and it confidently says “Dmitri Makharovich Sholokhov” (wrong). Both answers look equally fluent. This repository opens the model up stage by stage (hidden vectors, token probabilities, repeated answers, honest probabilities and a final abstain-or-answer gate) to measure uncertainty at each step.</p>
+      <div class="row" style="margin-top:18px">
+        <button class="btn primary" data-go="#labs/lab01">Start the guided tour →</button>
+        <button class="btn" data-go="#concepts">Learn the key terms first</button>
+        <button class="btn" data-go="#arch">See the model architecture</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head"><h2 style="font-size:18px">Headline results (click a card to open its lab)</h2></div>
+      <div class="grid g5">${kpis.map(([id,l,v,s]) => `
+        <button class="kpi" data-go="#labs/${id}"><div class="xs muted">${l}</div><div class="v" style="color:${LAB_COLORS[id]}">${v}</div><div class="xs muted">${s}</div></button>`).join('')}
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 style="font-size:18px">The journey: each lab answers a question left open by the previous one</h2>
+      <p class="muted small" style="margin:4px 0 14px">Click any step to jump in. Every lab has an overview page and one page per experiment.</p>
+      <div class="journey">${LABS.map((l,i) => `
+        <button class="jstep" data-go="#labs/${l.id}">
+          <div class="row"><span class="side-num" style="background:${LAB_COLORS[l.id]}">${i+1}</span><strong class="small">${l.short}</strong></div>
+          <p class="xs muted" style="margin-top:8px">${l.question}</p>
+          <p class="xs" style="margin-top:8px;color:var(--primary);font-weight:600">${l.exps.length} experiments →</p>
+        </button>`).join('')}
+      </div>
+    </section>
+
+    <section class="grid g3">
+      <div class="card"><h3 style="font-size:15px">Who is this for?</h3><p class="small muted" style="margin-top:6px">Anyone who knows roughly what a language model and a classifier are. Every metric is introduced in plain English with an analogy and a real Qwen example.</p></div>
+      <div class="card"><h3 style="font-size:15px">How to navigate</h3><p class="small muted" style="margin-top:6px">Use the top tabs to switch sections, the sidebar to jump between experiments, and <span class="kbd">←</span> <span class="kbd">→</span> to step through all ${SEQ.length} lab pages. Inside an experiment, keys <span class="kbd">1</span>–<span class="kbd">4</span> switch tabs. Links are shareable (the URL updates).</p></div>
+      <div class="card"><h3 style="font-size:15px">Ground rules of the study</h3><p class="small muted" style="margin-top:6px">Model weights are never changed. Every result is compared against a control (depth-0 vectors, shuffled labels, random scores, constant guesses). Claims stop where the measurement stops.</p></div>
+    </section>
+  </div>`;
+}
+
+/* =====================================================================
+   CONCEPTS
+   ===================================================================== */
+function renderConcepts(sub, idx){
+  const head = `<div class="section-head"><h1 class="page-title">Concepts &amp; formulas</h1><p class="page-sub">The vocabulary used throughout the labs, with two hands-on sandboxes built from real Qwen numbers.</p></div>`;
+  const tabs = subtabs([['glossary','Glossary (13 terms)'],['token','Sandbox: one token decision'],['coverage','Sandbox: answer or abstain?']], sub, '#concepts');
+  let body = '';
+  if (sub === 'token') body = tokenSandboxHTML();
+  else if (sub === 'coverage') body = coverageSandboxHTML();
+  else {
+    const g = GLOSSARY[Math.min(idx, GLOSSARY.length-1)];
+    const prev = idx > 0 ? idx-1 : null, next = idx < GLOSSARY.length-1 ? idx+1 : null;
+    body = `<div class="md">
+      <div class="md-list">${GLOSSARY.map((t,i) => `<button class="md-item ${i===idx?'active':''}" data-go="#concepts/glossary/${i}"><div class="xs">${t.cat}</div><div style="font-weight:700">${t.term}</div></button>`).join('')}</div>
+      <article class="card fade stack">
+        <div class="row between"><span class="pill">${g.cat}</span><span class="xs muted">Term ${idx+1} of ${GLOSSARY.length}</span></div>
+        <h2 style="font-size:22px">${g.term}</h2>
+        <div class="formula">${g.formula}</div>
+        <div><h4 style="font-size:14px;margin-bottom:4px">In plain English</h4><p>${g.plain}</p></div>
+        <div class="callout"><strong>Analogy:</strong> ${g.analogy}</div>
+        <div class="callout ok"><strong>What the labs found:</strong> ${g.takeaway}</div>
+        <div class="pager">
+          <button ${prev===null?'disabled':''} data-go="#concepts/glossary/${prev??0}"><div class="dir">← Previous term</div><div class="ttl">${prev===null?'—':GLOSSARY[prev].term}</div></button>
+          <button class="next" ${next===null?'disabled':''} data-go="#concepts/glossary/${next??0}"><div class="dir">Next term →</div><div class="ttl">${next===null?'—':GLOSSARY[next].term}</div></button>
+        </div>
+      </article>
+    </div>`;
+  }
+  app.innerHTML = `<div class="fade">${head}${tabs}${body}</div>`;
+  if (sub === 'token') bindTokenSandbox();
+  if (sub === 'coverage') bindCoverageSandbox();
+}
+
+function tokenSandboxHTML(){
+  return `<div class="grid g2">
+    <div class="card stack">
+      <h3 style="font-size:16px">What does one next-token choice look like inside?</h3>
+      <p class="small muted">Pick a real decision Qwen made, or drag the slider to change how much probability the winning token gets. Watch the four Lab 02 signals respond.</p>
+      <div class="row">${Object.entries(TOKEN_PRESETS).map(([k,p]) => `<button class="btn tok-preset ${k===conceptsState.tok?'primary':''}" data-k="${k}">${p.label}</button>`).join('')}</div>
+      <label class="small"><div class="row between"><span class="muted">Winning token probability p₁</span><span class="mono" id="p1-label"></span></div>
+        <input type="range" id="p1" min="20" max="99.9" step="0.5" /></label>
+      <div id="tok-bars" class="stack" style="--gap:6px"></div>
+    </div>
+    <div class="card stack">
+      <h3 style="font-size:16px">Live readouts</h3>
+      <div class="grid g2">
+        <div class="soft"><div class="xs muted">Chosen probability p₁</div><div class="mono" style="font-size:22px;font-weight:800" id="o-p"></div></div>
+        <div class="soft"><div class="xs muted">Logprob ln p₁</div><div class="mono" style="font-size:22px;font-weight:800" id="o-lp"></div></div>
+        <div class="soft"><div class="xs muted">Top-2 margin p₁ − p₂</div><div class="mono" style="font-size:22px;font-weight:800" id="o-m"></div></div>
+        <div class="soft"><div class="xs muted">Entropy (bits)</div><div class="mono" style="font-size:22px;font-weight:800" id="o-h"></div></div>
+      </div>
+      <div class="callout" id="tok-verdict"></div>
+      <p class="xs muted">Rule of thumb from Lab 02: high p₁, large margin and near-zero entropy on the answer tokens means recall; a low p₁ with several rivals means a guess. Ignore punctuation and echoed words.</p>
+    </div>
+  </div>`;
+}
+function bindTokenSandbox(){
+  const slider = $('#p1');
+  const draw = (cands, note) => {
+    const p1 = cands[0][1], p2 = cands[1][1];
+    let h = 0; cands.forEach(([,p]) => { if (p > 1e-12) h -= p * Math.log2(p); });
+    $('#p1-label').textContent = p1.toFixed(4);
+    $('#o-p').textContent = (p1*100).toFixed(1) + '%';
+    $('#o-lp').textContent = Math.log(Math.max(p1,1e-9)).toFixed(3);
+    $('#o-m').textContent = Math.max(0,p1-p2).toFixed(3);
+    $('#o-h').textContent = h.toFixed(3);
+    $('#tok-bars').innerHTML = cands.map(([t,p],i) => `<div><div class="row between xs mono"><span>${i===0?'★ ':''}${t}</span><span>${(p*100).toFixed(2)}%</span></div>
+      <div class="bar"><div style="width:${Math.max(.6,p*100)}%;background:${i===0?'var(--primary)':i===1?'var(--warning)':'var(--muted-foreground)'}"></div></div></div>`).join('');
+    const [tag,col,cls] = p1 >= .85 ? ['High certainty','var(--success)','ok'] : p1 >= .5 ? ['Contested','var(--warning)','warn'] : ['Fragile coin flip','var(--error)','err'];
+    const v = $('#tok-verdict'); v.className = 'callout ' + cls; v.innerHTML = `<strong style="color:${col}">${tag}.</strong> ${note}`;
+  };
+  const select = k => {
+    conceptsState.tok = k; const p = TOKEN_PRESETS[k];
+    $$('.tok-preset').forEach(b => b.classList.toggle('primary', b.dataset.k === k));
+    slider.value = (p.cands[0][1]*100).toFixed(1); draw(p.cands, p.note);
+  };
+  $$('.tok-preset').forEach(b => b.addEventListener('click', () => select(b.dataset.k)));
+  slider.addEventListener('input', () => {
+    const base = TOKEN_PRESETS[conceptsState.tok].cands, np = +slider.value/100;
+    const remOld = Math.max(1e-6, 1-base[0][1]), remNew = Math.max(0, 1-np);
+    const c = base.map(([t,p],i) => [t, i===0 ? np : (base[0][1] >= .999 ? remNew/(base.length-1) : p*remNew/remOld)]);
+    draw(c, 'Custom distribution: as rivals gain share, the logprob falls and entropy rises.');
+  });
+  select(conceptsState.tok);
+}
+
+function coverageSandboxHTML(){
+  return `<div class="card stack">
+    <div class="row between"><h3 style="font-size:16px">Answer the safest questions, abstain on the rest</h3><span class="pill">Real Lab 05 data · 240 questions · 26.67% raw error</span></div>
+    <p class="small muted">Drag the slider to choose what share of the 240 questions Qwen answers automatically. Each detector decides which ones to skip; the bars show the error rate on the questions it does answer.</p>
+    <label class="small"><div class="row between"><span class="muted">Coverage (questions answered)</span><span class="mono" id="cov-label"></span></div><input type="range" id="cov" min="45" max="100" step="1" /></label>
+    <div class="row">${[[100,'100% (no gate)'],[80,'80%'],[67,'67% (≤ 5% error)'],[54,'54% (≤ 2% error)']].map(([c,l]) => `<button class="btn cov-preset" data-c="${c}">${l}</button>`).join('')}</div>
+    <div id="cov-bars" class="stack"></div>
+    <div class="callout" id="cov-verdict"></div>
+  </div>`;
+}
+function bindCoverageSandbox(){
+  const slider = $('#cov');
+  const interp = c => { if (c <= RC[0][0]) return RC[0]; for (let i=0;i<RC.length-1;i++){ const a=RC[i], b=RC[i+1]; if (c>=a[0]&&c<=b[0]){ const t=(c-a[0])/(b[0]-a[0]); return a.map((v,j)=>v+t*(b[j]-v)); } } return RC[RC.length-1]; };
+  const draw = c => {
+    conceptsState.cov = c; slider.value = c;
+    const r = interp(c), ans = Math.round(c/100*240);
+    $('#cov-label').textContent = `${c}%  ·  ${ans} answered, ${240-ans} abstained`;
+    $$('.cov-preset').forEach(b => b.classList.toggle('primary', +b.dataset.c === c));
+    const s = [['Random abstention (control)',r[1],'var(--muted-foreground)'],['Ask the model “how sure?” (2 passes)',r[2],'var(--warning)'],
+      ['5-sample disagreement (5 passes)',r[3],'var(--chart-3)'],['Pre-generation gate (0 answer tokens)',r[4],'var(--chart-4)'],
+      ['1-pass white-box detector',r[5],'var(--primary)'],['Full fusion of Labs 01–04',r[6],'var(--success)'],['Perfect oracle (lower bound)',r[7],'var(--foreground)']];
+    $('#cov-bars').innerHTML = s.map(([n,v,col]) => `<div><div class="row between small"><span>${n}</span><span class="mono"><strong>${v.toFixed(2)}%</strong> error · ${(100-v).toFixed(2)}% correct</span></div><div class="bar"><div style="width:${Math.max(.5,v/30*100)}%;background:${col}"></div></div></div>`).join('');
+    const v = $('#cov-verdict');
+    if (c <= 56) v.innerHTML = `<strong>Strict ≤ 2% zone.</strong> 5-sample voting is stuck at 9.36% error (171 questions tie at 5/5), while the 1-pass white-box detector reaches ${r[5].toFixed(2)}% error.`;
+    else if (c <= 70) v.innerHTML = `<strong>≤ 5% budget zone.</strong> Full fusion: ${r[6].toFixed(2)}% error while answering ${ans} questions. Even the 0-token gate reaches ${r[4].toFixed(2)}%.`;
+    else if (c < 100) v.innerHTML = `<strong>Moderate abstention.</strong> Skipping the ${240-ans} riskiest questions cuts error from 26.67% to ${r[5].toFixed(2)}% (1-pass) and ${r[6].toFixed(2)}% (fusion); the oracle limit here is ${r[7].toFixed(2)}%.`;
+    else v.innerHTML = `<strong>No gate.</strong> Every question is answered: 64 mistakes out of 240 (26.67%).`;
+  };
+  slider.addEventListener('input', () => draw(+slider.value));
+  $$('.cov-preset').forEach(b => b.addEventListener('click', () => draw(+b.dataset.c)));
+  draw(conceptsState.cov);
+}
+
+/* =====================================================================
+   ARCHITECTURE
+   ===================================================================== */
+function renderArch(n){
+  const i = Math.min(Math.max(n,1), ARCH.length) - 1, st = ARCH[i];
+  app.innerHTML = `<div class="fade">
+    <div class="section-head"><h1 class="page-title">Inside Qwen2.5-1.5B-Instruct</h1>
+      <p class="page-sub">No weights are ever changed (<code>model.eval()</code>, <code>torch.inference_mode()</code>). Instead, the labs attach “windows” at six stations along one forward pass. Click a station to see what is measured there and what was found.</p></div>
+    <div class="grid g4" style="margin-bottom:16px">
+      <div class="card"><div class="xs muted">Size &amp; precision</div><div class="mono" style="font-weight:800;font-size:16px">1.54B · float32</div><div class="xs muted">frozen, CPU</div></div>
+      <div class="card"><div class="xs muted">Depth &amp; width</div><div class="mono" style="font-weight:800;font-size:16px">28 layers · 1,536-d</div><div class="xs muted">29 depths incl. embeddings</div></div>
+      <div class="card"><div class="xs muted">Attention</div><div class="mono" style="font-weight:800;font-size:16px">12 heads/layer = 336</div><div class="xs muted">grouped-query, eager mode</div></div>
+      <div class="card"><div class="xs muted">Vocabulary</div><div class="mono" style="font-weight:800;font-size:16px">151,665 → 151,936</div><div class="xs muted">real tokens, padded rows</div></div>
+    </div>
+    <div class="md">
+      <div class="md-list" style="gap:0">${ARCH.map((s,k) => `${k?'<div class="arrow-down">↓</div>':''}<button class="station ${k===i?'active':''}" data-go="#arch/${k+1}"><span class="dot">${k+1}</span><span><span class="xs muted">${s.badge}</span><br><strong class="small">${s.title}</strong></span></button>`).join('')}</div>
+      <article class="card fade stack">
+        <div class="row between"><span class="pill">${st.labs}</span><code>${st.shape}</code></div>
+        <h2 style="font-size:22px">${i+1}. ${st.title}</h2>
+        <p>${st.summary}</p>
+        <div class="callout ok"><strong>What the labs found here:</strong> ${st.insight}</div>
+        <div class="pager">
+          <button ${i===0?'disabled':''} data-go="#arch/${i}"><div class="dir">← Previous station</div><div class="ttl">${i===0?'—':ARCH[i-1].title}</div></button>
+          <button class="next" ${i===ARCH.length-1?'disabled':''} data-go="#arch/${i+2}"><div class="dir">Next station →</div><div class="ttl">${i===ARCH.length-1?'—':ARCH[i+1].title}</div></button>
+        </div>
+      </article>
+    </div>
+  </div>`;
+}
+
+/* =====================================================================
+   LABS & EXPERIMENTS
+   ===================================================================== */
+function sidebarHTML(labId, exp){
+  return `<input class="side-search" id="side-search" placeholder="Search experiments…" />
+  ${LABS.map((l,i) => `<div class="side-lab" data-lab="${l.id}">
+    <button class="side-lab-btn ${l.id===labId && exp===0 ? 'active':''}" data-go="#labs/${l.id}"><span class="side-num" style="background:${LAB_COLORS[l.id]}">${i+1}</span><span>${l.short}<br><span class="xs muted" style="font-weight:500">${l.exps.length} experiments</span></span></button>
+    ${l.exps.map((e,j) => { const key=`${l.id}/${j+1}`; return `<button class="side-exp ${l.id===labId && exp===j+1?'active':''} ${visited.has(key)?'visited':''}" data-go="#labs/${key}" data-text="${(e.name+' '+e.example).toLowerCase().replace(/"/g,'')}">${j+1}. ${e.name}</button>`; }).join('')}
+  </div>`).join('')}
+  <p class="xs muted" style="margin:10px 4px 0">${visited.size} of ${SEQ.length - LABS.length} experiments viewed</p>`;
+}
+function mobileNavHTML(labId, exp){
+  return `<div class="mobile-nav"><select id="mobile-sel">${SEQ.map(s => `<option value="${s.exp?`#labs/${s.lab}/${s.exp}`:`#labs/${s.lab}`}" ${s.lab===labId&&s.exp===exp?'selected':''}>${seqLabel(s)}</option>`).join('')}</select></div>`;
+}
+function pagerHTML(pos){
+  const p = pos > 0 ? SEQ[pos-1] : null, n = pos < SEQ.length-1 ? SEQ[pos+1] : null;
+  return `<div class="pager">
+    <button ${p?'':'disabled'} id="pg-prev"><div class="dir">← Previous</div><div class="ttl">${p?seqLabel(p):'Start of tour'}</div></button>
+    <button class="next" ${n?'':'disabled'} id="pg-next"><div class="dir">Next →</div><div class="ttl">${n?seqLabel(n):'End of tour: see Conclusions'}</div></button>
+  </div>`;
+}
+
+function renderLab(labId, exp){
+  const lab = LABS.find(l => l.id === labId) || LABS[0];
+  exp = Math.min(Math.max(exp,0), lab.exps.length);
+  const pos = SEQ.findIndex(s => s.lab === lab.id && s.exp === exp);
+  const key = `${lab.id}/${exp}`;
+  if (exp) { if (!visited.has(key)) { visited.add(key); localStorage.setItem('llm-guide-visited', JSON.stringify([...visited])); } }
+  if (key !== renderLab._last) { expTab = 'what'; renderLab._last = key; }
+
+  const crumbs = `<div class="crumbs"><button data-go="#home">Home</button>›<button data-go="#labs/${lab.id}">${lab.num}: ${lab.short}</button>${exp?`›<span>Experiment ${exp}</span>`:''}</div>`;
+  app.innerHTML = `<div class="labs-layout">
+    <aside class="card sidebar">${sidebarHTML(lab.id, exp)}</aside>
+    <section class="fade" id="lab-main">${mobileNavHTML(lab.id, exp)}${crumbs}${exp ? expHTML(lab, exp) : labOverviewHTML(lab)}${pagerHTML(pos)}</section>
+  </div>`;
+
+  $('#pg-prev')?.addEventListener('click', () => pos > 0 && goSeq(pos-1));
+  $('#pg-next')?.addEventListener('click', () => pos < SEQ.length-1 ? goSeq(pos+1) : go('#conclusions'));
+  $('#mobile-sel')?.addEventListener('change', e => go(e.target.value));
+  const search = $('#side-search');
+  search?.addEventListener('input', () => {
+    const q = search.value.trim().toLowerCase();
+    $$('.side-exp').forEach(b => b.style.display = !q || b.dataset.text.includes(q) || b.textContent.toLowerCase().includes(q) ? '' : 'none');
+  });
+  $$('.exp-subtab').forEach(b => b.addEventListener('click', () => setExpTab(b.dataset.t)));
+  // keep active sidebar item visible
+  $('.side-exp.active, .side-lab-btn.active')?.scrollIntoView({block:'nearest'});
+}
+
+function labOverviewHTML(lab){
+  const idx = LABS.indexOf(lab);
+  return `<div class="exp-hero" style="background:${LAB_GRADS[lab.id]}">
+      <div class="row between"><span class="pill" style="background:rgba(255,255,255,.2);color:#fff">${lab.num} overview</span><code style="background:rgba(255,255,255,.15);color:#fff">${lab.folder}/</code></div>
+      <h1 style="font-size:26px;margin-top:10px">${lab.title}</h1>
+      <p class="muted2" style="margin-top:6px;font-size:15.5px"><strong>Core question:</strong> ${lab.question}</p>
+    </div>
+    <div class="stack">
+      <div class="grid g2">
+        <div class="card"><h4 style="font-size:14px;margin-bottom:6px">Setup</h4><p class="small muted">${lab.dataset}</p></div>
+        <div class="card"><h4 style="font-size:14px;margin-bottom:6px">Example: ${lab.exTitle}</h4><p class="small">${lab.exBody}</p></div>
+      </div>
+      <div class="card"><h4 style="font-size:14px;margin-bottom:10px">Key numbers at a glance</h4>${chartHTML(lab.chart)}</div>
+      <div class="card">
+        <h4 style="font-size:14px;margin-bottom:10px">Experiments in this lab (click to open)</h4>
+        <div class="grid g2">${lab.exps.map((e,j) => `<button class="exp-card" data-go="#labs/${lab.id}/${j+1}">
+          <div class="row between"><span class="pill" style="background:${LAB_COLORS[lab.id]};color:#fff">Exp ${j+1}</span>${visited.has(`${lab.id}/${j+1}`)?'<span class="xs" style="color:var(--success)">✓ viewed</span>':''}</div>
+          <div style="font-weight:700;margin-top:8px">${e.name}</div>
+          <p class="xs muted" style="margin-top:4px">${e.result}</p></button>`).join('')}</div>
+      </div>
+      <div class="callout ok"><strong>${lab.num} conclusion:</strong> ${lab.conclusion}</div>
+      ${idx < LABS.length-1 ? `<div class="callout warn"><strong>Open question passed to ${LABS[idx+1].num}:</strong> ${LABS[idx+1].question}</div>` : ''}
+    </div>`;
+}
+
+function expHTML(lab, n){
+  const e = lab.exps[n-1];
+  const tabs = [['what','1 · What & why'],['example','2 · Example'],['result','3 · Result'],['figure','4 · Figure']];
+  return `<div class="exp-hero" style="background:${LAB_GRADS[lab.id]}">
+      <div class="row between"><span class="pill" style="background:rgba(255,255,255,.2);color:#fff">${lab.num} · Experiment ${n} of ${lab.exps.length}</span>
+        <span class="xs muted2">${lab.short}</span></div>
+      <h1 style="font-size:24px;margin-top:10px">${e.name}</h1>
+    </div>
+    <div class="result-strip"><span style="font-weight:800">Result in one line:</span><span>${e.result}</span></div>
+    <div class="subtabs">${tabs.map(([k,l]) => `<button class="subtab exp-subtab ${k===expTab?'active':''}" data-t="${k}">${l}</button>`).join('')}</div>
+    <div id="exp-panel" class="card panel fade">${expPanel(lab, e, expTab)}</div>`;
+}
+function expPanel(lab, e, t){
+  const img = `${lab.figDir}/${e.fig}`;
+  if (t === 'example') return `<h4>An easy-to-picture example</h4><div class="callout" style="font-size:15px">${e.example}</div>
+    <p class="xs muted" style="margin-top:12px">Next: see what was concluded (tab 3) or the saved figure (tab 4).</p>`;
+  if (t === 'result') return `<h4>What was concluded</h4><div class="callout ok" style="font-size:15px">${e.result}</div>
+    <h4 style="margin-top:16px">How this fits the lab</h4><p class="small muted">${lab.conclusion}</p>`;
+  if (t === 'figure') return `<h4>Figure saved by the experiment</h4><p class="xs muted" style="margin-bottom:10px">Click to enlarge. File: <code>${img}</code></p>
+    <div class="figure-box" data-zoom="${img}"><img src="${img}" alt="${e.name}" loading="lazy" onerror="this.parentNode.innerHTML='<div class=&quot;fig-missing&quot;>Figure not found. Open this page from the repository root so the relative path <code>${img}</code> resolves.</div>';this.parentNode.removeAttribute('data-zoom')"></div>`;
+  return `<div class="grid g2">
+      <div><h4>What was tested</h4><p>${e.tested}</p></div>
+      <div><h4>Why it matters</h4><p>${e.importance}</p></div>
+    </div>
+    <p class="xs muted" style="margin-top:14px">Tip: press <span class="kbd">2</span> for the example, <span class="kbd">→</span> for the next experiment.</p>`;
+}
+function setExpTab(t){
+  expTab = t;
+  const [, a, b] = parse(); if (!b) return;
+  const lab = LABS.find(l => l.id === a); const e = lab.exps[+b-1];
+  $$('.exp-subtab').forEach(x => x.classList.toggle('active', x.dataset.t === t));
+  const p = $('#exp-panel'); p.classList.remove('fade'); void p.offsetWidth; p.classList.add('fade'); p.innerHTML = expPanel(lab, e, t);
+}
+
+function chartHTML(type){
+  const T = (x,y,s,col='var(--muted-foreground)',w='normal') => `<text x="${x}" y="${y}" fill="${col}" font-size="12" font-weight="${w}">${s}</text>`;
+  if (type === 'lab01') return `<svg viewBox="0 0 600 190" width="100%">
+      <line x1="55" y1="20" x2="55" y2="150" stroke="var(--border)"/><line x1="55" y1="150" x2="580" y2="150" stroke="var(--border)"/>
+      <line x1="55" y1="85" x2="580" y2="85" stroke="var(--card-border)" stroke-dasharray="4 3"/>
+      ${T(14,25,'100%')}${T(20,89,'50%')}${T(28,154,'0%')}${T(45,170,'depth 0')}${T(175,170,'7')}${T(300,170,'14')}${T(545,170,'28')}
+      <polyline fill="none" stroke="var(--chart-1)" stroke-width="3" points="55,85 74,29 185,21.4 316,20.7 575,21"/>
+      ${[[55,85],[74,29],[316,20.7],[575,21]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="var(--chart-1)"/>`).join('')}
+      <polyline fill="none" stroke="var(--chart-3)" stroke-width="2.5" stroke-dasharray="5 3" points="55,150 185,72.4 316,63.2 575,131"/>
+      ${T(90,44,'Probe accuracy: 50.0% → 92.8% (depth 1) → 99.18% (depth 28)','var(--chart-1)','bold')}
+      ${T(190,112,'“bank” similarity gap ×5: peaks at depth 14 (+0.134), narrows at 28 (+0.029)','var(--chart-3)')}
+    </svg>`;
+  if (type === 'lab02') return barsHTML([['Answer-only summed logprob',.9594,'var(--chart-1)'],['Answer-only min logprob (weakest link)',.9477,'var(--primary)'],['Answer-only peak entropy',.9462,'var(--chart-2)'],['Whole-sentence mean logprob',.9156,'var(--warning)'],['Length baseline',.6735,'var(--muted-foreground)'],['Random chance',.5,'var(--border)']], v => v.toFixed(4)+' AUROC');
+  if (type === 'lab03') {
+    const c = [['common facts (96.7%)',1.33,1.20],['full-sentence facts (96.7%)',1.73,1.33],['open explanations (96.7%)',3.53,1.63],['arithmetic (43.3%)',2.73,2.70],['invented entities (26.7%)',4.77,3.73]];
+    return `<div class="row small" style="margin-bottom:10px"><span class="row" style="gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:var(--warning);display:inline-block"></span>distinct strings (of 8)</span><span class="row" style="gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:var(--success);display:inline-block"></span>distinct meanings (of 8)</span></div>
+      <div class="stack">${c.map(([n,s,m]) => `<div><div class="row between small"><span>${n}</span><span class="mono">${s.toFixed(2)} → <strong>${m.toFixed(2)}</strong></span></div><div class="bar" style="margin-top:4px"><div style="width:${s/8*100}%;background:var(--warning)"></div></div><div class="bar" style="margin-top:4px"><div style="width:${m/8*100}%;background:var(--success)"></div></div></div>`).join('')}</div>`;
+  }
+  if (type === 'lab04') return `<svg viewBox="0 0 600 200" width="100%">
+      <line x1="58" y1="18" x2="58" y2="158" stroke="var(--border)"/><line x1="58" y1="158" x2="570" y2="158" stroke="var(--border)"/>
+      <line x1="58" y1="158" x2="570" y2="18" stroke="var(--muted-foreground)" stroke-dasharray="5 4"/>
+      ${T(16,24,'100%')}${T(22,92,'50%')}${T(30,162,'0%')}${T(50,178,'0% confidence')}${T(280,178,'50%')}${T(510,178,'100%')}${T(16,12,'accuracy')}
+      <polyline fill="none" stroke="var(--error)" stroke-width="2.8" points="283,158 341,118 391,120 443,112 492,67.5 560,26.5"/>
+      <polyline fill="none" stroke="var(--success)" stroke-width="2.8" points="186,127 293,91 390,74 437,53 492,39 560,21.5"/>
+      ${T(78,36,'After Platt (min prob): 84.8% predicted → 85.0% correct','var(--success)','bold')}
+      ${T(250,146,'Raw average confidence: 75.3% predicted → 33.3% correct','var(--error)','bold')}
+      ${T(400,95,'dashed = perfectly honest')}
+    </svg>`;
+  return `<svg viewBox="0 0 600 195" width="100%">
+      <line x1="55" y1="18" x2="55" y2="152" stroke="var(--border)"/><line x1="55" y1="152" x2="580" y2="152" stroke="var(--border)"/>
+      <line x1="55" y1="130" x2="580" y2="130" stroke="var(--card-border)" stroke-dasharray="4 3"/>
+      ${T(14,24,'1.00')}${T(14,78,'0.75')}${T(14,134,'0.50')}${T(45,172,'depth 0')}${T(225,172,'10')}${T(385,172,'19–20 (peak)')}${T(545,172,'28')}
+      <polyline fill="none" stroke="var(--primary)" stroke-width="3" points="55,108 74,77.5 205,75 280,54.5 355,47.4 411,40.6 505,51.5 575,52.8"/>
+      <circle cx="411" cy="40.6" r="4.5" fill="var(--primary)"/>
+      <polyline fill="none" stroke="var(--chart-4)" stroke-width="2.6" stroke-dasharray="6 3" points="55,131.7 74,66.6 205,67.7 280,62 355,58.5 430,46.7 505,60.5 575,55.3"/>
+      <circle cx="430" cy="46.7" r="4.5" fill="var(--chart-4)"/>
+      <polyline fill="none" stroke="var(--muted-foreground)" stroke-width="1.5" stroke-dasharray="3 3" points="55,128 205,125 355,126 505,124 575,133"/>
+      ${T(80,32,'After answering: peaks at depth 19 (0.900 AUROC)','var(--primary)','bold')}
+      ${T(80,98,'Before answering, 0 tokens: peaks at depth 20 (0.873)','var(--chart-4)','bold')}
+      ${T(300,146,'shuffled-label control ≈ 0.50')}
+    </svg>`;
+}
+function barsHTML(items, fmt){
+  return `<div class="stack">${items.map(([l,v,c]) => `<div><div class="row between small"><span>${l}</span><span class="mono"><strong>${fmt(v)}</strong></span></div><div class="bar" style="margin-top:4px"><div style="width:${v*100}%;background:${c}"></div></div></div>`).join('')}</div>`;
+}
+
+/* =====================================================================
+   CONCLUSIONS
+   ===================================================================== */
+function renderConclusions(sub){
+  const head = `<div class="section-head"><h1 class="page-title">Conclusions</h1><p class="page-sub">What each lab established, how the findings connect, and which signal to use in practice.</p></div>`;
+  const tabs = subtabs([['chain','Lab-by-lab conclusions'],['table','Summary table'],['picker','Which signal should I use?']], sub, '#conclusions');
+  let body = '';
+  if (sub === 'table') {
+    body = `<div class="card" style="padding:0;overflow-x:auto"><table class="t"><thead><tr><th>Lab</th><th>Question</th><th>Conclusion</th><th>Left open for next lab</th></tr></thead><tbody>
+      ${LABS.map((l,i) => `<tr><td><button class="btn" data-go="#labs/${l.id}">${l.num}</button></td><td>${l.question}</td><td>${l.conclusion}</td><td class="muted">${i<LABS.length-1?LABS[i+1].question:'Confident misconceptions need retrieval and tools.'}</td></tr>`).join('')}
+    </tbody></table></div>`;
+  } else if (sub === 'picker') {
+    body = `<div class="grid g2">
+      <div class="card stack">
+        <h3 style="font-size:16px">Describe your setting</h3>
+        <label class="small"><div class="muted">What access do you have to the model?</div><select class="sel" id="r-access">
+          <option value="whitebox">Open weights (hidden states + logits)</option><option value="logprobs">API with token logprobs</option><option value="blackbox">Closed API, text only</option></select></label>
+        <label class="small"><div class="muted">What do answers look like?</div><select class="sel" id="r-format">
+          <option value="short">Short facts, names, numbers</option><option value="freeform">Multi-sentence explanations</option></select></label>
+        <label class="small"><div class="muted">What matters most?</div><select class="sel" id="r-budget">
+          <option value="strict">Strict error budget, one pass</option><option value="pregen">Decide before generating anything</option><option value="max">Best accuracy, extra samples OK</option></select></label>
+      </div>
+      <div class="card stack" id="r-out"></div>
+    </div>`;
+  } else {
+    body = `<div class="stack">${LABS.map((l,i) => `<div class="card" style="border-left:5px solid ${LAB_COLORS[l.id]}">
+        <div class="row between"><div class="row"><span class="side-num" style="background:${LAB_COLORS[l.id]}">${i+1}</span><h3 style="font-size:16px">${l.title}</h3></div><button class="btn" data-go="#labs/${l.id}">Open lab →</button></div>
+        <p style="margin-top:10px">${l.conclusion}</p>
+        ${i<LABS.length-1?`<p class="small muted" style="margin-top:8px">↓ Leads to ${LABS[i+1].num}: ${LABS[i+1].question}</p>`:''}
+      </div>`).join('')}
+      <div class="card"><h3 style="font-size:16px">The big picture</h3><ol class="small" style="margin:8px 0 0;padding-left:18px">
+        <li>Uncertainty shows up at every stage, and each stage catches different mistakes: unfamiliar topics before answering, slipped digits while answering, scattered meanings across samples.</li>
+        <li>Continuous single-pass white-box signals are essential under strict error budgets, where small-sample voting hits a tie floor.</li>
+        <li>Calibration makes scores honest; it does not make them better at ranking.</li>
+        <li>No internal signal can catch a confident, uncontested false belief. That is the job of retrieval and tools.</li></ol></div>
+    </div>`;
+  }
+  app.innerHTML = `<div class="fade">${head}${tabs}${body}</div>`;
+  if (sub === 'picker') {
+    ['access','format','budget'].forEach(k => { const el = $('#r-'+k); el.value = recState[k]; el.addEventListener('change', () => { recState[k] = el.value; drawRec(); }); });
+    drawRec();
+  }
+}
+function drawRec(){
+  const {access:a, format:f, budget:b} = recState; let t, d, m;
+  if (b === 'pregen') {
+    if (a === 'whitebox') { t='Pre-generation gate (Lab 05, Tier A)'; d='A probe on the depth-20 hidden state at the end of the prompt, plus prompt surprisal. Flags unfamiliar entities before generating anything, so you can route to search or a bigger model at no decoding cost.'; m='0.869 error AUROC · 55.4% of questions answered at ≤ 5% error.'; }
+    else if (a === 'logprobs') { t='Prompt surprisal (Lab 02)'; d='How surprised the model is while reading the question. Needs prompt logprobs (echo/prefill).'; m='Invented names flagged in 30/30 pairs · 0.841 error AUROC.'; }
+    else { t='Not possible with text-only access'; d='Pre-generation signals need internals or prompt logprobs. Fall back to 3–5 samples grouped by meaning.'; m='K = 3–5 semantic consensus: 0.852–0.879 AUROC. Avoid “how sure are you?” prompts (0.635).'; }
+  } else if (a === 'blackbox') { t='Semantic self-consistency, K = 5 at T = 0.7, plus Platt (Lab 03)'; d='Group five sampled answers by meaning, never by exact string, and calibrate on ~200 labelled examples. Do not trust verbal 0–100 ratings.'; m='≈ 0.83–0.91 AUROC · 0.031 adaptive ECE after Platt. K = 5 ties block strict 2–5% budgets.'; }
+  else if (a === 'logprobs') {
+    if (f === 'freeform' && b === 'max') { t='Length-normalized, probability-weighted semantic consensus (Lab 03)'; d='For long answers, single-token entropy mixes wording with doubt. Weight meaning clusters by exp(mean answer logprob).'; m='0.913 AUROC; avoids both paraphrase dilution and length bias.'; }
+    else { t='Weakest-link answer probability, token_min_prob (+ Platt) (Lab 02)'; d='Drop echoed words and punctuation, then take the minimum token probability over the answer. Well calibrated even raw and robust to domain shift.'; m='0.909–0.948 AUROC · 0.050 raw ECE (0.023 after Platt) · 60.4% coverage at ≤ 5% error.'; }
+  } else if (b === 'max' || f === 'freeform') { t='Full fusion of Labs 01–04 (Lab 05, Tier D)'; d='Hidden-state probes, answer logprobs and margins, plus 5-sample semantic entropy. Forgives wording splits and catches greedy slips such as 37 × 24 → 900.'; m='0.936 AUROC · 0.839 AUPRC · 67.1% coverage at ≤ 5% error.'; }
+  else { t='Single-pass white-box detector (Lab 05, Tier B)'; d='Hidden-state probes plus token_min_prob, top-2 margin and entropy in one greedy pass. The best accuracy per unit of compute in the repo.'; m='0.929 AUROC · 0.811 AUPRC · 0.040 ECE · 53.8% answered at 98.45% accuracy.'; }
+  $('#r-out').innerHTML = `<span class="pill solid">Recommendation</span><h3 style="font-size:17px">${t}</h3><p>${d}</p><div class="callout ok mono small">${m}</div>`;
+}
+
+/* =====================================================================
+   LIMITATIONS & FUTURE WORK
+   ===================================================================== */
+function renderLimits(i){
+  i = Math.min(Math.max(i,0), LIMITS.length-1); const L = LIMITS[i];
+  app.innerHTML = `<div class="fade">
+    <div class="section-head"><h1 class="page-title">Limitations &amp; blind spots</h1><p class="page-sub">The rule across all labs: claims stop where the measurement stops. Six boundaries exposed by the experiments.</p></div>
+    <div class="md">
+      <div class="md-list">${LIMITS.map((x,k) => `<button class="md-item ${k===i?'active':''}" data-go="#limits/${k}"><div class="xs">Limitation ${k+1}</div><div style="font-weight:700">${x.title}</div></button>`).join('')}</div>
+      <article class="card fade stack" style="border-top:4px solid ${L.color}">
+        <span class="xs muted">Limitation ${i+1} of ${LIMITS.length}</span>
+        <h2 style="font-size:22px">${L.title}</h2>
+        <p>${L.body}</p>
+        <div class="callout ok"><strong>How it could be addressed:</strong> ${L.fix}</div>
+        <div class="pager">
+          <button ${i===0?'disabled':''} data-go="#limits/${i-1}"><div class="dir">← Previous</div><div class="ttl">${i===0?'—':LIMITS[i-1].title}</div></button>
+          <button class="next" data-go="${i===LIMITS.length-1?'#future':'#limits/'+(i+1)}"><div class="dir">Next →</div><div class="ttl">${i===LIMITS.length-1?'Future work':LIMITS[i+1].title}</div></button>
+        </div>
+      </article>
+    </div>
+  </div>`;
+}
+function renderFuture(){
+  app.innerHTML = `<div class="fade">
+    <div class="section-head"><h1 class="page-title">Proposed future work</h1><p class="page-sub">Six extensions that build directly on the code and measurements in Labs 01–05.</p></div>
+    <div class="grid g3">${FUTURE.map((f,i) => `<div class="card stack"><span class="pill">${i+1} · ${f.tag}</span><h3 style="font-size:16px">${f.title}</h3><p class="small muted">${f.body}</p></div>`).join('')}</div>
+    <div class="card" style="margin-top:16px"><div class="row between"><div><h3 style="font-size:16px">Want to revisit a lab?</h3><p class="small muted">Jump back to any experiment, or restart the tour.</p></div><div class="row"><button class="btn" data-go="#labs/lab01">Restart tour</button><button class="btn" data-go="#conclusions">Conclusions</button></div></div></div>
+  </div>`;
+}
+
+route();
+</script>
+</body>
+</html>
