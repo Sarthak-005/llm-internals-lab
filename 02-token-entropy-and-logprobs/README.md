@@ -6,6 +6,12 @@ Ask Qwen2.5-1.5B-Instruct *“In what year was the Battle of Waterloo fought? An
 
 As plain text, you cannot tell solid recall apart from a fluent guess. This lab opens up the model's final vocabulary projection (`lm_head`) right before each token is chosen to inspect the full probability distribution across all **151,665** vocabulary tokens. In that hidden distribution, every digit of *1815* was chosen with **100% probability** (**1.0000**) and **0.0000 bits** of entropy, whereas the name piece ` Mak` in *Makharovich* won with just **28.80% probability** (**0.2880**) over four competing continuations (` Sh` at 18.44%, ` Pr` at 6%, ` Med` at 5%, ` Nab` at 5%) at **4.3874 bits** of entropy. Across 185 answerable factual and arithmetic questions, focusing log-probabilities on the answer-bearing tokens separated right answers from mistakes with **0.9477–0.9594 AUROC**, compared with **0.6735** for an answer-length baseline and **0.5000** for random guessing.
 
+> **Learning Objectives (Lab 02)**
+> 1. Verify numerical equivalence between autoregressive KV-cache decoding (`generate(use_cache=True)`) and full-sequence teacher-forced prefill (`use_cache=False`).
+> 2. Compute step-level chosen-token log-probabilities, top-2 probability margins, and full-vocabulary Shannon entropy in bits.
+> 3. Diagnose why raw summed log-likelihood unfairly penalizes longer sentences and why whole-sentence averaging lets echoed boilerplate mask factual errors—and fix both via answer-span localization.
+> 4. Use pre-generation prompt entity surprisal to detect fabricated entities before any answer token is decoded.
+
 ---
 
 ## Three simple signals at every token

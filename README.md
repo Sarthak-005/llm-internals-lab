@@ -1,5 +1,11 @@
 # LLM Internals & Uncertainty Labs
 
+[![Unit Tests](https://github.com/Sarthak-005/llm-internals-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/Sarthak-005/llm-internals-lab/actions/workflows/tests.yml)
+[![JOSE Paper Draft](https://github.com/Sarthak-005/llm-internals-lab/actions/workflows/jose-paper.yml/badge.svg)](paper/paper.md)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sarthak-005/llm-internals-lab/blob/main/run_all_labs_colab.ipynb)
+[![Code License: MIT](https://img.shields.io/badge/Code_License-MIT-blue.svg)](LICENSE)
+[![Content License: CC BY 4.0](https://img.shields.io/badge/Content_License-CC_BY_4.0-lightgrey.svg)](LICENSE-CONTENT)
+
 Ask a language model two questions—one it knows cold and one where it is guessing—and both replies can arrive in the same fluent, declarative prose. Text alone hides the machinery that produced the answer and the uncertainty behind each choice. To tell knowledge apart from guesswork, we have to look beneath the surface string: into the hidden vectors that build meaning across layers, the token distributions at the output head, the agreement across multiple sampled answers, and the empirical link between confidence and error.
 
 This repository is a five-part experimental lab series investigating open-weight transformers (starting with frozen **Qwen2.5-1.5B-Instruct**) from internal representations all the way to selective abstention. Each folder is a self-contained study with reproducible code, saved measurements, and explicit methodological limits, arranged so that each lab supplies the foundation—and motivates the questions—for the next.
@@ -20,12 +26,35 @@ A single forward pass transforms discrete token embeddings through layers of att
 
 ---
 
+## Target audience, prerequisites & learning objectives
+
+- **Target audience:** Upper-level undergraduate and graduate students in machine learning, natural language processing, or AI safety; ML engineers and independent learners who want white-box intuition for how modern instruction-tuned LLMs represent meaning and uncertainty.
+- **Prerequisites:** Intermediate Python (`NumPy`, `PyTorch` tensors, `scikit-learn` basics), matrix multiplication / cosine similarity, and elementary probability (conditional probability, log-likelihood, entropy, ROC curves).
+- **Curriculum learning objectives:** By working through the five labs and their end-of-notebook exercises, learners will be able to:
+  1. **Extract and probe internal representations** across all attention heads and residual-stream depths of an open-weight transformer while distinguishing descriptive correlation (e.g., attention sinks) from causal proof ([Lab 01](01-extract-attention-hidden-states/)).
+  2. **Audit next-token distributions** at `lm_head`, verify KV-cache vs. teacher-forced equivalence, and eliminate length bias and boilerplate dilution via answer-span localization ([Lab 02](02-token-entropy-and-logprobs/)).
+  3. **Separate lexical phrasing variety from epistemic uncertainty** using multi-sample semantic clustering, semantic entropy, and verbalized confidence controls ([Lab 03](03-multi-answer-confidence/)).
+  4. **Evaluate and repair probability honesty** using reliability diagrams, Expected/Adaptive Calibration Error (ECE), Murphy Brier score decompositions, and held-out temperature/Platt/isotonic scaling ([Lab 04](04-calibration-experiment/)).
+  5. **Design risk-controlled selective abstention gates** using AUROC, AUPRC, and risk–coverage curves, and diagnose why uncontested misconceptions bound intrinsic uncertainty ([Lab 05](05-confidence-error-prediction/)).
+
+---
+
 ## Repository structure
 
 ```text
-llm-uncertainty-labs/
+llm-internals-lab/
 ├── README.md
-├── pyproject.toml / requirements.txt
+├── requirements.txt
+├── LICENSE                          # MIT License (software & code)
+├── LICENSE-CONTENT                  # CC-BY-4.0 License (lessons, notebooks, datasets, figures)
+├── CONTRIBUTING.md                  # Contribution, bug-reporting & learner support guide
+├── CODE_OF_CONDUCT.md               # Contributor Covenant Code of Conduct
+├── CITATION.cff                     # Citation metadata for GitHub & Zenodo
+├── run_all_labs_colab.ipynb         # Turnkey Google Colab GPU runner across all 5 labs
+├── Inside an LLM's Mind — Interactive Guide to the 5 Uncertainty Labs.html
+├── paper/
+│   ├── paper.md                     # JOSE learning-module paper
+│   └── paper.bib                    # DOI-verified BibTeX references
 ├── 01-extract-attention-hidden-states/
 ├── 02-token-entropy-and-logprobs/
 ├── 03-multi-answer-confidence/
@@ -113,21 +142,63 @@ llm-uncertainty-labs/
 
 ---
 
-## Getting started
+## Getting started (CPU, local GPU, or Google Colab)
 
-Create a shared virtual environment at the repository root (or inside an individual lab folder) and install the dependencies. Pass a local checkpoint path or allow Hugging Face `transformers` to resolve `Qwen/Qwen2.5-1.5B-Instruct` automatically.
+Requires **Python 3.10–3.13**. Every lab includes pre-saved CSV measurements and executed notebooks so learners without a GPU can explore results, run unit tests, and complete exercises immediately—or run live `Qwen/Qwen2.5-1.5B-Instruct` inference in ~5 minutes on a single Colab GPU.
 
+### Option A — One-Click Cloud GPU (Google Colab)
+Open [`run_all_labs_colab.ipynb`](run_all_labs_colab.ipynb) in Google Colab (`Runtime -> Change runtime type -> T4 or L4 GPU`) to execute all 5 labs end-to-end and render all 24 figures inline.
+
+### Option B — Local Installation (Linux, macOS, or Windows)
+
+**Linux / macOS (`bash` / `zsh`):**
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+
+# Verify all 5 labs' offline unit-test suites (~90 seconds on CPU, no model download required)
+for lab in 01-extract-attention-hidden-states 02-token-entropy-and-logprobs 03-multi-answer-confidence 04-calibration-experiment 05-confidence-error-prediction; do
+  (cd "$lab" && python -m pytest -q)
+done
+```
+
+**Windows (`PowerShell`):**
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
-```
 
-To jump straight into the first lab, run its experiment suite and validation tests:
-
-```powershell
+# Run Lab 01 experiment suite and unit tests
 cd 01-extract-attention-hidden-states
 ..\.venv\Scripts\python -m src.lab --output results/lab612
 ..\.venv\Scripts\python -m pytest -q
 ```
 
-Start with **[01-extract-attention-hidden-states](01-extract-attention-hidden-states/)** to inspect how Qwen builds meaning across its 28 layers, then follow **[02](02-token-entropy-and-logprobs/)** → **[03](03-multi-answer-confidence/)** → **[04](04-calibration-experiment/)** → **[05](05-confidence-error-prediction/)** to trace how internal representations become token distributions, semantic consensus, calibrated probabilities, and reliable error detectors.
+*(To also run the live `Qwen2.5-1.5B-Instruct` forward-pass integration tests, set `RUN_MODEL_TESTS=1` before running `python -m pytest -q`.)*
+
+### Option C — Visual Browser Companion (Zero Setup)
+Open [`Inside an LLM's Mind — Interactive Guide to the 5 Uncertainty Labs.html`](Inside%20an%20LLM's%20Mind%20%E2%80%94%20Interactive%20Guide%20to%20the%205%20Uncertainty%20Labs.html) in any browser for an offline, multi-tab visual walkthrough of definitions, formulas, Qwen2.5 architecture, and all 24 experiments.
+
+---
+
+## Instructor adoption & self-learning guide
+
+Each lab is designed as a **60–90 minute hands-on session** combining conceptual explanation (`README.md`), live inspection (`notebooks/*.ipynb`), and end-of-notebook coding/reflection exercises:
+
+| Session | Module | Notebook & Exercises | Suggested course pairing |
+|---|---|---|---|
+| **Week 1** | [Lab 01 · Attention & Hidden States](01-extract-attention-hidden-states/) | [`inside_qwen.ipynb`](01-extract-attention-hidden-states/notebooks/inside_qwen.ipynb) | Transformer architecture, residual stream, linear probing |
+| **Week 2** | [Lab 02 · Token Entropy & Logprobs](02-token-entropy-and-logprobs/) | [`token_doubt.ipynb`](02-token-entropy-and-logprobs/notebooks/token_doubt.ipynb) | Autoregressive decoding, KV-cache, cross-entropy & perplexity |
+| **Week 3** | [Lab 03 · Multi-Answer Confidence](03-multi-answer-confidence/) | [`answer_consensus.ipynb`](03-multi-answer-confidence/notebooks/answer_consensus.ipynb) | Stochastic sampling, self-consistency, semantic uncertainty |
+| **Week 4** | [Lab 04 · Calibration Experiment](04-calibration-experiment/) | [`honest_probabilities.ipynb`](04-calibration-experiment/notebooks/honest_probabilities.ipynb) | Proper scoring rules (Brier/NLL), ECE, post-hoc recalibration |
+| **Week 5** | [Lab 05 · Selective Error Prediction](05-confidence-error-prediction/) | [`selective_abstention.ipynb`](05-confidence-error-prediction/notebooks/selective_abstention.ipynb) | Selective classification, risk–coverage budgets, AI deployment safety |
+
+- **Standalone adoption:** Labs can also be assigned individually—Every lab reads its own self-contained CSV prompt set and accepts `--cache` (for instant offline re-plotting/grading on classroom laptops) as well as `--model` (so students can compare `Qwen/Qwen2.5-0.5B-Instruct` vs. `Qwen/Qwen2.5-1.5B-Instruct` vs. `Qwen/Qwen2.5-3B-Instruct`).
+
+---
+
+## Community, citation & dual licensing
+
+- **Contributing, issues & learner support:** See [`CONTRIBUTING.md`](CONTRIBUTING.md) for instructions on asking questions, reporting bugs, or contributing new exercises and model replications, and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) for community standards.
+- **Citation & JOSE paper:** See [`CITATION.cff`](CITATION.cff) and [`paper/paper.md`](paper/paper.md).
+- **Open licenses:** All source code (`*/src/*.py`, `*/tests/*.py`) is licensed under the **[MIT License](LICENSE)**. All educational text, notebooks, prompt CSVs, and figures are licensed under **[Creative Commons Attribution 4.0 International (CC-BY-4.0)](LICENSE-CONTENT)**.

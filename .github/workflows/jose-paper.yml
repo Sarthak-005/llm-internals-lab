@@ -1,0 +1,32 @@
+name: Build JOSE Paper Draft (Inara)
+
+on:
+  push:
+    paths:
+      - "paper/**"
+      - ".github/workflows/jose-paper.yml"
+  pull_request:
+    paths:
+      - "paper/**"
+  workflow_dispatch:
+
+jobs:
+  paper:
+    name: Compile paper/paper.md to JOSE PDF
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile JOSE PDF with Open Journals Inara
+        uses: openjournals/inara@main
+        with:
+          args: -o pdf -p paper/paper.md
+        env:
+          JOURNAL: jose
+
+      - name: Upload compiled JOSE PDF artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: jose-paper-draft
+          path: paper/paper.pdf

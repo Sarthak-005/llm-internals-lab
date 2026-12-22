@@ -10,6 +10,11 @@ On our 240-question five-tier benchmark (`176` correct, **`64` mistakes = `26.67
 - **Fusing all signals from Labs 01–04** (`combiner_full_all`, adding $K = 5$ semantic consensus and verbalized doubt) reaches **0.9361 Error AUROC** (**0.9011 mean within-tier AUROC**, **0.8387 Error AUPRC**) and answers **67.08%** of the benchmark (`161/240`) at **≤ 5% error**—capturing **87% of the theoretical `77.08%` ceiling** of a clairvoyant Oracle.
 - **Where intrinsic uncertainty hits a wall:** The ~10–15 mistakes that survive every internal and multi-sample check are **entrenched misconceptions and morphological lures** (*Bujumbura* for Burundi, *Yangon* for Myanmar, *Mount Everest* for underwater base-to-peak height, *Fe* for fictional *Ferrovanite*, *Europe* for fictional *Mount Kaelhorn*), where Qwen's hidden layers, `lm_head` margins (`> 0.90`), and `5/5` sampled completions all converge on the same wrong memory.
 
+> **Learning Objectives (Lab 05)**
+> 1. Probe all 29 hidden-state depths both *before* generation (zero-decoding gate) and *after* answer generation to locate where mistake-detection signal peaks inside the network.
+> 2. Evaluate error detectors using minority-class Error AUPRC, Error AUROC, risk–coverage abstention curves, AURC, and Excess AURC against Random and Oracle bounds.
+> 3. Compare discrete multi-sample voting against continuous white-box feature fusion under strict operational risk budgets (`≤ 2%` and `≤ 5%` error), and identify uncontested false memories that require external verification/retrieval.
+
 ---
 
 ## Key metrics & baselines in plain English

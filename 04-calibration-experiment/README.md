@@ -10,6 +10,11 @@ Yet one white-box detail changes the picture immediately—and simple held-out r
 1. **Weakest-link token probability (`token_min_prob`) is 3× better calibrated raw (`0.0500` ECE) than geometric-mean token probability (`0.1453` ECE).** On a wrong 4-digit multiplication like `93 × 68 → 6204` (`gold = 6324`), three of the four digits are high-certainty (`> 0.95`), inflating the geometric mean to **0.9090**, whereas the single shaky carry digit pulls `token_min_prob` down to **0.7571** (and across `tier4_hard_math`, from **0.7926** mean `token_geom_prob` down to **0.5685** `token_min_prob`).
 2. **Held-out post-hoc scaling restores honest probabilities—without creating new ranking power.** Fitting white-box `lm_head` temperature scaling ($T^*_{\text{lm}} = 1.54 > 1.0$) confirms that instruction-tuned logits are over-sharpened, cutting `token_geom_prob` ECE nearly in half (**`0.1453 → 0.0791`**). Two-parameter monotonic Platt scaling cuts held-out Adaptive ECE to **`0.0252–0.0423`** across all estimators—making an `85%` score mean **`83%–85%` empirical accuracy**—while leaving each estimator's AUROC ceiling unchanged.
 
+> **Learning Objectives (Lab 04)**
+> 1. Explain why **calibration** (probability honesty, ECE) and **discrimination** (ranking right above wrong, AUROC) are orthogonal properties—using a constant base-rate control (`0.00` ECE, `0.50` AUROC).
+> 2. Construct equal-width and tie-preserving adaptive reliability diagrams and compute exact Murphy decompositions of the Brier score (`Reliability`, `Resolution`, `Uncertainty`).
+> 3. Fit out-of-fold white-box `lm_head` temperature scaling, Platt scaling, and isotonic regression, and diagnose how intercept-fitting calibrators shift under leave-one-tier-out difficulty changes.
+
 ---
 
 ## Key terms in plain English

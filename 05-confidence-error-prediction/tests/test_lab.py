@@ -1,3 +1,4 @@
+import importlib.util
 import os
 from pathlib import Path
 
@@ -12,7 +13,15 @@ from src.extract import (
 )
 from src.lab import read_questions
 from src.report import TIER_ORDER, render_all
-from tests.test_models import _make_synthetic_dataset
+
+
+def _load_synthetic_builder():
+    spec = importlib.util.spec_from_file_location(
+        "_lab05_test_models", Path(__file__).with_name("test_models.py")
+    )
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod._make_synthetic_dataset
 
 
 def test_questions_csv_schema_and_tier_balance():
@@ -35,7 +44,8 @@ def test_semantic_entropy_and_grading():
 
 
 def test_end_to_end_report_and_figures(tmp_path):
-    records, prompt_cube, answer_cube, _ = _make_synthetic_dataset(n=60, d_depths=6, h_dim=32, seed=9)
+    make_synthetic_dataset = _load_synthetic_builder()
+    records, prompt_cube, answer_cube, _ = make_synthetic_dataset(n=60, d_depths=6, h_dim=32, seed=9)
     out_dir = tmp_path / "run_test"
     render_all(records, prompt_cube, answer_cube, out_dir)
 

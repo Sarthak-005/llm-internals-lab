@@ -2,6 +2,11 @@
 
 Read “The cat chased the mouse” and “The user moved the mouse.” Both sentences end with the same word. Can we see the difference between the animal and the computer device inside Qwen? Across 612 prompts, a classifier reading the final representation of the target word recovered its intended meaning **607 times (99.18%)**. Reading the initial embedding gave **50%**, the chance level for two equally common meanings.
 
+> **Learning Objectives (Lab 01)**
+> 1. Extract full causal attention tensors (`28 × 12 × T × T`) and residual-stream hidden states (`29 × T × 1536`) from a frozen open-weight transformer.
+> 2. Quantify positional specialization (previous-token heads, self-attention heads, and first-token attention sinks) and normalized attention entropy across layers.
+> 3. Train cross-validated linear probes across Depth `0` (static embedding baseline) through Depth `28` to measure where contextual word meaning becomes linearly separable—and distinguish observational correlation from causal intervention.
+
 ## What the model saw and what I measured
 
 The dataset contains 306 pairs covering 18 ambiguous English words. Each pair supplies one prompt per meaning, puts the target at the end, and matches the two prompts in token length. There are 14 prompts each for *bank* and *bat*, 12 each for *mouse* and *crane*, and 40 per word for the other 14 words. [Read the prompts](examples.csv).

@@ -36,7 +36,7 @@ def extract(model_path=None):
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model = AutoModelForCausalLM.from_pretrained(
         source, attn_implementation="eager",
-        dtype=torch.float16 if device == "cuda" else torch.float32,
+        dtype=torch.float32,
     ).to(device).eval()
     out = model(input_ids=ids.to(device), attention_mask=torch.ones_like(ids).to(device),
                 output_attentions=True, output_hidden_states=True, use_cache=False)

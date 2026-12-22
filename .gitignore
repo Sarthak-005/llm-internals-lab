@@ -5,5 +5,8 @@ __pycache__/
 *.pt
 *.safetensors
 *.bin
+*.zip
+*_files/
+paper/paper.pdf
 .env
 .mpl/

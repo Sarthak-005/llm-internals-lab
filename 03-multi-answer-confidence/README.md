@@ -4,6 +4,11 @@ In [Lab 02](../02-token-entropy-and-logprobs/), looking at token probabilities i
 
 Ask Qwen2.5-1.5B-Instruct *“In one short sentence, explain what causes the ocean tides on Earth”* (`op05`). On a single greedy pass, its peak answer-token entropy is high (**2.3185 bits**), because dozens of English phrasings compete at every word. Sample **8 stochastic answers** at `temperature = 0.7`, and Qwen produces **8 completely different sentences**—from *“Moon's gravity pulls on Earth, causing tidal bulges…”* to *“Gravitational pull of the Moon and Sun causes Earth's tides.”* Naive string matching sees 8 different strings (`12.5%` agreement). Group them by meaning, and all 8 collapse into **1 semantic cluster** (**100% self-consistency**, **0.0000 bits** of semantic entropy). Now sample 8 answers on a fabricated author, *“Which monster story is Mirella Vance most famous for writing?”* (`fb11`): Qwen again writes 8 different strings—*“The Night Garden”*, *“The Monkey's Paw”*, *“The Wolf Man”*, *“Dr. Moreau”*, *“Dracula”*, and three more—fracturing into **8 incompatible semantic clusters** (**3.0000 bits** of semantic entropy, the maximum possible for 8 samples).
 
+> **Learning Objectives (Lab 03)**
+> 1. Distinguish **lexical uncertainty** (many valid ways to phrase one meaning) from **epistemic uncertainty** (disagreement over which factual claim is true).
+> 2. Implement label-free semantic equivalence clustering across $K$ stochastic completions without leaking ground-truth answers.
+> 3. Compare unweighted self-consistency, length-normalized probability-weighted cluster share, semantic entropy, and `0–100%` verbalized self-confidence across sample budgets ($K = 1\dots8$) and temperatures ($T \in \{0.4, 0.7, 1.0\}$).
+
 ---
 
 ## Four answer-level signals (in plain English)

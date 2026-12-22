@@ -55,7 +55,7 @@ def collect(groups, source):
         encoded[word] = ids
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model = AutoModel.from_pretrained(source, attn_implementation="eager",
-                                      dtype=torch.float16 if device == "cuda" else torch.float32
+                                      dtype=torch.float32
                                       ).eval().to(device)
     cache = {}
     for word, ids in encoded.items():

@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use or adapt these learning modules in teaching or research, please cite them as below."
+type: software
+title: "LLM Internals & Uncertainty Labs: A Five-Part White-Box Curriculum from Hidden States to Selective Abstention"
+authors:
+  - family-names: Chawande
+    given-names: Sarthak
+    email: "sarthakchawande14@gmail.com"
+    orcid: "https://orcid.org/0009-0009-3164-5526"
+repository-code: "https://github.com/Sarthak-005/llm-internals-lab"
+license: MIT
+license-url: "https://github.com/Sarthak-005/llm-internals-lab/blob/main/LICENSE"
+version: "1.0.0"
+date-released: "2026-12-22"
+keywords:
+  - large language models
+  - uncertainty quantification
+  - mechanistic interpretability
+  - calibration
+  - semantic entropy
+  - selective classification
+  - open educational resources

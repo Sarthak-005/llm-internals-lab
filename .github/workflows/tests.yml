@@ -1,0 +1,58 @@
+name: Lab Unit Tests & Notebook Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pytest:
+    name: Run offline pytest across all 5 labs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install CPU PyTorch & project dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.6,<3"
+          python -m pip install -r requirements.txt
+
+      - name: Execute unit tests in Labs 01-05
+        run: |
+          for lab in \
+            01-extract-attention-hidden-states \
+            02-token-entropy-and-logprobs \
+            03-multi-answer-confidence \
+            04-calibration-experiment \
+            05-confidence-error-prediction
+          do
+            echo "=== Testing $lab ==="
+            (cd "$lab" && python -m pytest -q)
+          done
+
+      - name: Validate Jupyter notebooks JSON & code syntax
+        run: |
+          python - << 'PY'
+          import ast, glob, json
+          nbs = sorted(glob.glob("*.ipynb") + glob.glob("0*/notebooks/*.ipynb"))
+          assert len(nbs) >= 6, f"Expected >= 6 notebooks, found {len(nbs)}"
+          for path in nbs:
+              nb = json.load(open(path, encoding="utf-8"))
+              for idx, cell in enumerate(nb.get("cells", [])):
+                  if cell.get("cell_type") == "code":
+                      src = "".join(cell.get("source", []))
+                      cleaned = "\n".join(
+                          line for line in src.splitlines()
+                          if not line.lstrip().startswith(("!", "%"))
+                      )
+                      ast.parse(cleaned, filename=f"{path}#cell_{idx}")
+              print(f"OK: {path} ({len(nb['cells'])} cells)")
+          PY

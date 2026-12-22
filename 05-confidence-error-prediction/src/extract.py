@@ -271,9 +271,10 @@ def load_model(model_path=None):
     source = model_path or os.getenv("QWEN_MODEL") or MODEL
     tokenizer = AutoTokenizer.from_pretrained(source)
     device = "cuda" if torch.cuda.is_available() else "cpu"
+    cuda_dtype = torch.bfloat16 if (device == "cuda" and torch.cuda.is_bf16_supported()) else torch.float32
     model = AutoModelForCausalLM.from_pretrained(
         source,
-        dtype=torch.float16 if device == "cuda" else torch.float32,
+        dtype=cuda_dtype,
     ).to(device).eval()
     return model, tokenizer
 

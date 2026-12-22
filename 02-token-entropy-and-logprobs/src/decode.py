@@ -46,9 +46,14 @@ def load_model(model_path=None):
     source = model_path or os.getenv("QWEN_MODEL") or MODEL
     tokenizer = AutoTokenizer.from_pretrained(source)
     device = "cuda" if torch.cuda.is_available() else "cpu"
+    if device == "cuda":
+        # Enforce full IEEE-754 float32 (disable TF32 10-bit mantissa) so KV-cache GEMV and prefill GEMM match
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch.backends.cudnn.allow_tf32 = False
     model = AutoModelForCausalLM.from_pretrained(
         source,
-        dtype=torch.float16 if device == "cuda" else torch.float32,
+        attn_implementation="eager",
+        dtype=torch.float32,
     ).to(device).eval()
     return model, tokenizer
 
