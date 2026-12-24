@@ -1,7 +1,6 @@
 # LLM Internals & Uncertainty Labs
 
-[![Unit Tests](https://github.com/Sarthak-005/llm-internals-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/Sarthak-005/llm-internals-lab/actions/workflows/tests.yml)
-[![JOSE Paper Draft](https://github.com/Sarthak-005/llm-internals-lab/actions/workflows/jose-paper.yml/badge.svg)](paper/paper.md)
+
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sarthak-005/llm-internals-lab/blob/main/run_all_labs_colab.ipynb)
 [![Code License: MIT](https://img.shields.io/badge/Code_License-MIT-blue.svg)](LICENSE)
 [![Content License: CC BY 4.0](https://img.shields.io/badge/Content_License-CC_BY_4.0-lightgrey.svg)](LICENSE-CONTENT)
